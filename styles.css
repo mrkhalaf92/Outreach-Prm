@@ -1,27 +1,29 @@
 /*TOKENS*/
 :root{
   color-scheme:light;
-  --bg:#F3F4F6;--surface:#FFFFFF;--surface-2:#F8F9FA;--surface-3:#ECEEF1;--line:#E2E5EA;--line2:#EEF0F3;--border:#D3D8DF;
-  --ink:#0E1621;--muted:#556170;--soft:#3D4856;--faint:#5F6B7A;
-  --accent:#16634A;--accent-ink:#0E4734;--on-accent:#FFFFFF;
-  --side-bg:#0B1118;--side-ink:#F1F4F8;--side-muted:#8592A3;--side-link:#C2CBD6;--side-active:rgba(255,255,255,.09);
-  --overlay:rgba(9,14,20,.55);--shadow:0 24px 60px rgba(9,14,20,.22);--card-shadow:0 1px 2px rgba(9,14,20,.05);
-  --red:#9A2E12;--red-bg:#FBE4DC;--red-line:#F0C2B3;--blue:#1F4277;--blue-bg:#E2EAF6;
-  --amber:#7A561A;--amber-bg:#FBEBD3;--warn-bg:#FFF8EC;--warn-line:#EBD9B4;--grey-bg:#EBEDF0;
-  --green:#14432F;--green-bg:#DBEDE2;--green-tint:#EEF6F0;--purple:#463A82;--purple-bg:#ECE8F7;
-  --rej:#8A1F1F;--rej-bg:#F6E1E1;--rej-tint:#FBEFEF;--hold:#6B5320;--hold-bg:#F1EBDD;--done:#FFFFFF;--done-bg:#16634A;
+  --bg:#F4F6F2;--surface:#FFFFFF;--surface-2:#F7F9F6;--surface-3:#ECF0EA;--line:#E1E7DF;--line2:#EDF1EB;--border:#CFD8CC;
+  --ink:#10201A;--muted:#52635B;--soft:#33443C;--faint:#5C6C64;
+  --accent:#0E7C5A;--accent-ink:#095C42;--on-accent:#FFFFFF;
+  --gold:#A8740F;--gold-strong:#E3B341;--gold-bg:#FBF1D9;--on-gold:#1B1405;
+  --side-bg:#0B3A2D;--side-bg-2:#0F4A3A;--side-ink:#F2F8F4;--side-muted:#8FB9A7;--side-link:#CFE5DA;--side-active:rgba(255,255,255,.08);
+  --overlay:rgba(6,20,15,.55);--shadow:0 24px 60px rgba(6,40,28,.20);--card-shadow:0 1px 2px rgba(11,58,45,.06),0 4px 12px rgba(11,58,45,.04);
+  --red:#A3311A;--red-bg:#FCE5DE;--red-line:#F1C3B5;--blue:#1D4F91;--blue-bg:#E1EBF8;
+  --amber:#8A5A06;--amber-bg:#FCEFD3;--warn-bg:#FFF7E6;--warn-line:#EED8A8;--grey-bg:#EAEEE8;
+  --green:#0F5C41;--green-bg:#D9EFE4;--green-tint:#EDF7F1;--purple:#4F3C9A;--purple-bg:#ECE7FA;
+  --rej:#8E1E2B;--rej-bg:#F8E1E3;--rej-tint:#FCF0F1;--hold:#6E5418;--hold-bg:#F3EBD8;--done:#FFFFFF;--done-bg:#0E7C5A;
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg:#080B10;--surface:#10151C;--surface-2:#151B24;--surface-3:#0C1016;--line:#222B37;--line2:#1A222C;--border:#2E3947;
-  --ink:#F1F4F8;--muted:#9AA6B5;--soft:#C5CED9;--faint:#808C9B;
-  --accent:#34C792;--accent-ink:#6FE0B6;--on-accent:#04120C;
-  --side-bg:#05070A;--side-ink:#F1F4F8;--side-muted:#7C8898;--side-link:#B4BFCC;--side-active:rgba(52,199,146,.13);
-  --overlay:rgba(0,0,0,.7);--shadow:0 24px 70px rgba(0,0,0,.65);--card-shadow:none;
-  --red:#FF9479;--red-bg:rgba(255,112,82,.15);--red-line:rgba(255,112,82,.4);--blue:#93BBFF;--blue-bg:rgba(96,150,255,.15);
-  --amber:#F4C56C;--amber-bg:rgba(244,181,56,.14);--warn-bg:rgba(244,181,56,.08);--warn-line:rgba(244,181,56,.32);--grey-bg:rgba(148,163,184,.14);
-  --green:#7BE6BC;--green-bg:rgba(52,199,146,.16);--green-tint:rgba(52,199,146,.08);--purple:#C7B8FF;--purple-bg:rgba(140,100,250,.18);
-  --rej:#FF94A4;--rej-bg:rgba(244,63,94,.15);--rej-tint:rgba(244,63,94,.08);--hold:#E6CC8F;--hold-bg:rgba(230,204,143,.13);--done:#04120C;--done-bg:#34C792;
+  --bg:#07110D;--surface:#0E1A15;--surface-2:#13221B;--surface-3:#0A1511;--line:#1E3029;--line2:#172720;--border:#2A4037;
+  --ink:#EEF6F1;--muted:#97AFA4;--soft:#C6D8CF;--faint:#7E968B;
+  --accent:#3DD39A;--accent-ink:#7BE8BD;--on-accent:#032016;
+  --gold:#F2C14E;--gold-strong:#F2C14E;--gold-bg:rgba(242,193,78,.13);--on-gold:#1B1405;
+  --side-bg:#06261D;--side-bg-2:#0A3326;--side-ink:#EEF6F1;--side-muted:#7FA897;--side-link:#C2DCCF;--side-active:rgba(255,255,255,.07);
+  --overlay:rgba(0,0,0,.72);--shadow:0 24px 70px rgba(0,0,0,.6);--card-shadow:none;
+  --red:#FF967C;--red-bg:rgba(255,112,82,.14);--red-line:rgba(255,112,82,.38);--blue:#93BDFF;--blue-bg:rgba(96,150,255,.14);
+  --amber:#F4C56C;--amber-bg:rgba(244,181,56,.14);--warn-bg:rgba(242,193,78,.08);--warn-line:rgba(242,193,78,.3);--grey-bg:rgba(148,170,160,.14);
+  --green:#7BE8BD;--green-bg:rgba(61,211,154,.15);--green-tint:rgba(61,211,154,.07);--purple:#C9BBFF;--purple-bg:rgba(140,100,250,.17);
+  --rej:#FF95A5;--rej-bg:rgba(244,63,94,.14);--rej-tint:rgba(244,63,94,.07);--hold:#E9D093;--hold-bg:rgba(233,208,147,.12);--done:#032016;--done-bg:#3DD39A;
 }
 /*END*/
 *{box-sizing:border-box}
@@ -179,3 +181,89 @@ button.kpi:hover{border-color:var(--accent);transform:translateY(-1px)}
 :root[data-theme=dark] .theme-dark-only{display:block !important}
 :root[data-theme=dark] .theme-light-only{display:none !important}
 @media (max-width:860px){.brand-mark{height:32px}}
+/* =========================================================
+   Zamrud & Emas — lapisan reka bentuk v1.2
+   ========================================================= */
+h1,.head h1,.modal h2,.login h1{font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.01em}
+.head h1{font-size:32px}
+.accent-word{color:var(--gold)}
+:root[data-theme=dark] .accent-word{color:var(--gold-strong)}
+
+/* Sidebar */
+.side{background:linear-gradient(180deg,var(--side-bg-2) 0%,var(--side-bg) 55%);border-right:0}
+.brand{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.side nav button[aria-current=page]{background:var(--gold-strong);color:var(--on-gold);font-weight:800;box-shadow:0 4px 14px rgba(227,179,65,.25)}
+.side nav button[aria-current=page] svg{color:var(--on-gold)}
+.side nav button.nav-special{border:1px solid rgba(242,193,78,.45);color:var(--gold-strong);margin:6px 0}
+.side nav button.nav-special svg{color:var(--gold-strong);opacity:1}
+.side nav button.nav-special[aria-current=page]{color:var(--on-gold)}
+.side nav button.nav-special[aria-current=page] svg{color:var(--on-gold)}
+.navcount{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#E5484D;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+
+/* Kad KPI berjalur warna */
+.kpi{position:relative;overflow:hidden;border-top:0}
+.kpi::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--tone,var(--accent))}
+.kpi .v{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:800;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.t-emerald{--tone:var(--accent)} .t-gold{--tone:var(--gold-strong)} .t-blue{--tone:#3B82F6} .t-red{--tone:#E5484D} .t-purple{--tone:#8B5CF6}
+.prog{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden;position:relative}
+.prog>i{display:block;height:100%;border-radius:999px;background:var(--tone,var(--accent))}
+.prog>b{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink);border-radius:2px}
+
+/* Bar alat dashboard */
+.freshness{font-size:12.5px;color:var(--muted)}
+.btn svg{width:16px;height:16px}
+
+/* Kotak tip */
+.tip{border-radius:12px;padding:12px 14px;background:var(--blue-bg);color:var(--ink);font-size:13.5px;line-height:1.55}
+.tip.gold{background:var(--gold-bg)}
+.tip b{color:var(--blue)}
+.tip.gold b{color:var(--gold)}
+
+/* Senarai tindakan pintar */
+.acts{display:flex;flex-direction:column}
+.act{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line2)}
+.act:first-child{border-top:0}
+.act .dot{width:9px;height:9px;border-radius:50%;margin-top:6px}
+.act .t{font-weight:700;overflow-wrap:anywhere}
+.act .s{font-size:12.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.act .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.late{font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--red-bg);color:var(--red);white-space:nowrap}
+.soon{font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--amber-bg);color:var(--amber);white-space:nowrap}
+.lnk{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 2px}
+.lnk:hover{text-decoration:underline}
+
+/* Stepper pipeline */
+.funnel{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));position:relative;padding-top:4px}
+.funnel::before{content:"";position:absolute;left:7%;right:7%;top:20px;height:2px;background:var(--line)}
+.fstep{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;padding:0 2px}
+.fstep .n{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;background:var(--surface);border:2px solid var(--c);color:var(--ink)}
+.fstep.hot .n{background:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.fstep .l{font-size:11.5px;font-weight:700;color:var(--soft);line-height:1.25}
+.fstep:focus-visible .n{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Jubin tarikh */
+.dtile{width:50px;flex-shrink:0;border:1px solid var(--line);border-radius:10px;padding:5px 0;text-align:center;background:var(--surface-2)}
+.dtile .d{font-size:19px;font-weight:800;line-height:1.1}
+.dtile .w{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.dtile.today{background:var(--accent);border-color:var(--accent)}
+.dtile.today .d,.dtile.today .w{color:var(--on-accent)}
+.dtile.prog-tile{background:var(--gold-bg);border-color:var(--warn-line)}
+.sched{display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid var(--line2);text-decoration:none;color:var(--ink)}
+.sched:first-of-type{border-top:0}
+
+/* Kad bertajuk kemas */
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card-h h2{font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-transform:none;letter-spacing:0;font-size:16px;font-weight:800;color:var(--ink)}
+.card-h .c{font-size:12.5px;color:var(--muted)}
+
+/* Pipeline: jalur warna lajur */
+.col{border-top:4px solid var(--c,var(--line))}
+.grid-kpi.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1280px){.grid-kpi.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){.grid-kpi.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .act{grid-template-columns:12px minmax(0,1fr)}
+  .act .r{grid-column:2;justify-content:flex-start}
+  .funnel .l{font-size:10px}
+  .head h1{font-size:26px}
+}
