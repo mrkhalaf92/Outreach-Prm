@@ -61,24 +61,38 @@ Cara import berfungsi:
 Selepas import, semak beberapa organisasi besar dan namakan semula projek mereka
 (cth "Outreach – List ORH" → "Bengkel Usolli Nov 2026").
 
-## 4. Claude menyusun conteng (Supabase MCP)
+## 4. Pilihan: Claude melalui Supabase MCP
 
-1. Dalam Claude (aplikasi desktop atau claude.ai): **Settings → Connectors** → cari **Supabase** → **Connect**
-   → log masuk Supabase → benarkan akses. Jika boleh pilih projek, pilih **outreach-prm** sahaja.
-   (Jika Supabase tiada dalam senarai: **Add custom connector** dengan URL
-   `https://mcp.supabase.com/mcp?project_ref=KOD_PROJEK` — kod projek ialah bahagian `abcdefghijkl` dalam Project URL.)
-2. Dalam Claude: **Projects → New project** → nama "Outreach PRM" → tampal isi `SUSUN-CONTENG.md` ke
-   **Project instructions**.
-3. Cara guna setiap hari:
-   - Lepas meeting, tekan **Conteng** di telefon dan taip apa sahaja.
-   - Bila senang, buka projek "Outreach PRM" dalam Claude dan tulis: **susun conteng saya**.
-   - Claude tunjuk cadangan susunan. Betulkan jika perlu, kemudian kata **simpan**.
-   - Atau di Peti Conteng, tekan **Salin untuk Claude** dan tampal dalam Claude.
+Tidak perlu lagi untuk menyusun conteng (lihat langkah 5). Berguna jika anda mahu bertanya kepada Claude tentang
+data outreach, cth "apa follow-up saya minggu ni?". Sambungkan connector **Supabase** dalam Claude
+(Settings → Connectors) dan tampal `SUSUN-CONTENG.md` ke Project instructions.
 
 > **Keselamatan:** sambungan Supabase MCP memberi Claude akses penuh kepada projek Supabase itu (melepasi RLS).
-> `SUSUN-CONTENG.md` melarang Claude memadam atau mengubah struktur, dan Claude akan minta kebenaran sebelum
-> menulis. Semak setiap permintaan kebenaran sebelum menekan "Allow". Jangan sambungkan projek Supabase lain.
+> Semak setiap permintaan kebenaran sebelum menekan "Allow". Jangan sambungkan projek Supabase lain.
 
+## 5. Hidupkan "Susun dengan AI" (±5 minit, sekali sahaja)
+
+Butang **Susun dengan AI** di Peti Conteng memanggil Supabase Edge Function `susun-conteng` (sudah dideploy).
+Function itu memerlukan satu kunci API Claude.
+
+1. Buka **platform.claude.com** (Claude Console — akaun berasingan daripada langganan claude.ai) → daftar / log masuk.
+2. **Billing** → tambah kredit (bayar ikut guna).
+3. **API Keys → Create Key** → namakan `outreach-prm` → salin kunci (bermula `sk-ant-`). Kunci hanya dipaparkan sekali.
+4. Di Supabase: **Edge Functions → Secrets** (atau Project Settings → Edge Functions) → **Add new secret**:
+   - Name: `ANTHROPIC_API_KEY`
+   - Value: tampal kunci tadi → **Save**.
+5. Uji: Peti Conteng → taip conteng → **Simpan & susun**. Borang **Semak susunan** patut muncul dalam beberapa saat.
+
+Jangan sesekali letak kunci ini dalam `config.js` atau mana-mana fail website. Ia hanya disimpan sebagai rahsia
+Supabase dan dibaca oleh function di pelayan.
+
+**Cara ia berfungsi:** conteng, tarikh, dan senarai nama organisasi/projek/PIC anda dihantar kepada Claude
+(model Claude Opus 5.5) untuk dicadangkan susunannya. Function **tidak menulis** apa-apa; anda semak dan betulkan
+dalam borang, dan hanya selepas tekan **Simpan** rekod dicipta oleh website (tertakluk kepada RLS).
+
+**Kos (anggaran):** lebih kurang USD 0.02–0.05 setiap conteng, bergantung pada panjang conteng dan bilangan
+organisasi. Pantau penggunaan di Claude Console → Usage. Jika terlalu mahal, model boleh ditukar kepada yang lebih
+murah dalam `supabase/functions/susun-conteng/index.ts`.
 ---
 
 ## Skrin
@@ -86,7 +100,7 @@ Selepas import, semak beberapa organisasi besar dan namakan semula projek mereka
 | Skrin | Fungsi |
 |---|---|
 | Dashboard | Meeting hari ini & minggu ini, tindakan lewat, follow-up 7 hari, dokumen perlu tindakan, aktiviti terkini |
-| Peti Conteng | Conteng pantas; "Jadikan nota meeting"; "Salin untuk Claude" |
+| Peti Conteng | Conteng pantas; **Susun dengan AI** (PRM padankan organisasi, projek, PIC, tindakan untuk disemak); "Susun sendiri" |
 | Organisasi | Direktori; profil dengan PIC (WhatsApp/Call/E-mel), projek, sejarah interaksi |
 | Projek | Pipeline 8 status; halaman projek dengan tindakan, dokumen, sejarah, tukar status |
 | Meeting | Akan datang & lepas; nota berstruktur (peserta, ringkasan, keputusan, tindakan, conteng asal) |
@@ -107,7 +121,7 @@ Di telefon, bar bawah memberi akses satu tekan kepada **Conteng**, **Nota meetin
 
 ## Data peribadi (PDPA)
 
-- Data PIC (nama, telefon, e-mel) disimpan dalam Supabase di Singapura, hanya boleh dibaca selepas log masuk.
+- Data PIC (nama, telefon, e-mel) disimpan dalam Supabase (projek anda berada di rantau Tokyo, ap-northeast-1), hanya boleh dibaca selepas log masuk.
 - Pendaftaran awam ditutup (langkah 1.4); setiap jadual dikunci dengan RLS.
 - Kod website di GitHub boleh dibaca umum, tetapi tidak mengandungi data atau kunci rahsia.
-- Kandungan conteng yang anda minta Claude susun akan diproses oleh Claude.
+- "Susun dengan AI" menghantar kandungan conteng dan nama organisasi/projek/PIC kepada Anthropic (Claude) untuk diproses. Jangan masukkan maklumat sensitif yang tidak perlu (cth no. IC) dalam conteng.

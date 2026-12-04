@@ -1,7 +1,7 @@
 /* Outreach PRM — aplikasi (HTML/JS biasa + Supabase) */
 'use strict';
 
-var VERSION = '1.2';
+var VERSION = '1.3';
 var M = {
   kategori: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'],
   hubungan: ['Baru', 'Aktif', 'Cold', 'VIP'],
@@ -276,12 +276,12 @@ function docRow(d) {
 function vInbox() {
   var open = sortBy(D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }), 'created_at', true);
   var done = sortBy(D.inbox.filter(function (x) { return x.status === 'Disusun'; }), 'processed_at', true);
-  return header('Conteng pantas selepas meeting atau panggilan', 'Peti Conteng', open.length ? '<button class="btn" data-act="copy-all">Salin semua untuk Claude</button>' : '') +
+  return header('Conteng pantas selepas meeting atau panggilan', 'Peti <span class="accent-word">Conteng</span>', '') +
     '<form class="card" data-form="conteng"><label class="field" style="font-size:14px">Conteng baharu<textarea name="body" rows="5" required placeholder="Taip apa sahaja. cth: jumpa en wahid tsg, setuju usolli 19/11 40 pax, nak quotation minggu ni"></textarea></label>' +
-    '<div class="filters" style="justify-content:space-between"><span class="sub">Disimpan sebagai "belum disusun". Susun kemudian bersama Claude atau tekan "Jadikan nota meeting".</span><button type="submit" class="btn primary">Simpan conteng</button></div></form>' +
+    '<div class="filters" style="justify-content:space-between"><span class="sub">PRM akan padankan organisasi, projek, PIC dan tindakan. Anda semak dahulu sebelum disimpan.</span><span class="filters"><button type="submit" class="btn" value="save">Simpan sahaja</button><button type="submit" class="btn primary" value="ai">' + SPARK + 'Simpan &amp; susun</button></span></div></form>' +
     '<section class="card"><h2>Belum disusun (' + open.length + ')</h2>' + (open.length ? open.map(function (x) {
       return '<div class="inbox-item"><div class="meta sub mono">' + fmtDT(x.created_at) + '</div><pre>' + h(x.body) + '</pre><div class="filters">' +
-        '<button class="btn sm primary" data-inbox-meeting="' + x.id + '">Jadikan nota meeting</button><button class="btn sm" data-inbox-copy="' + x.id + '">Salin untuk Claude</button><button class="btn sm" data-inbox-done="' + x.id + '">Tanda disusun</button><button class="btn sm" data-inbox-del="' + x.id + '">Padam</button></div></div>';
+        '<button class="btn sm primary" data-ai-susun="' + x.id + '">' + SPARK + 'Susun dengan AI</button><button class="btn sm" data-inbox-meeting="' + x.id + '">Susun sendiri</button><button class="btn sm" data-inbox-done="' + x.id + '">Tanda disusun</button><button class="btn sm" data-inbox-del="' + x.id + '">Padam</button></div></div>';
     }).join('') : '<div class="empty">Tiada conteng tertunggak</div>') + '</section>' +
     '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Sudah disusun (' + done.length + ')</h2><button class="btn sm" data-toggle="ishow">' + (S.f.ishow ? 'Sembunyi' : 'Tunjuk') + '</button></div>' +
     (S.f.ishow ? done.slice(0, 50).map(function (x) { var m = x.meeting_id && byId('meetings', x.meeting_id); return '<div class="inbox-item"><div class="sub mono">' + fmtDT(x.created_at) + (m ? ' → ' + link('meeting', m.id, m.title, 'font-weight:600') : '') + '</div><pre style="color:var(--soft)">' + h(x.body) + '</pre></div>'; }).join('') || '<div class="empty">Tiada</div>' : '') + '</section>';
@@ -468,7 +468,7 @@ function vSettings() {
     '<section class="card"><h2>Akaun</h2><div>Log masuk sebagai <b>' + h(S.email || '') + '</b></div><div class="sub">' + h(counts) + '</div><div><button class="btn" data-act="logout">Log keluar</button></div></section>' +
     '<section class="card"><h2>Import dari Google Sheets (sistem lama)</h2><p class="sub" style="margin:0;line-height:1.6">Dalam Google Sheet lama, buka setiap tab <b>DB_Agensi</b>, <b>DB_Log</b> dan <b>DB_Proposal</b> → File → Download → Comma Separated Values (.csv). Pilih ketiga-tiga fail di bawah. Setiap agensi lama jadi satu <b>projek</b>; agensi dengan nama sama digabung di bawah satu <b>organisasi</b>. PIC dan nombor telefon jadi kenalan.</p>' +
     '<form data-form="import" class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))"><label class="field">DB_Agensi.csv *<input type="file" name="agensi" accept=".csv,text/csv" required></label><label class="field">DB_Log.csv<input type="file" name="log" accept=".csv,text/csv"></label><label class="field">DB_Proposal.csv<input type="file" name="proposal" accept=".csv,text/csv"></label><div style="grid-column:1/-1;display:flex;gap:10px;align-items:center"><button type="submit" class="btn primary">Import</button><span class="sub" id="import-status"></span></div></form></section>' +
-    '<section class="card"><h2>Claude</h2><p class="sub" style="margin:0;line-height:1.6">Untuk susun conteng bersama Claude, sambungkan Claude ke Supabase dan ikut fail <b>SUSUN-CONTENG.md</b>. Butang "Salin untuk Claude" di Peti Conteng menyediakan teks yang sedia ditampal.</p></section>';
+    '<section class="card"><h2>Susun dengan AI</h2><p class="sub" style="margin:0;line-height:1.6">Butang <b>Susun dengan AI</b> menghantar conteng beserta senarai organisasi, projek dan PIC anda kepada Claude (melalui Supabase Edge Function) untuk dicadangkan susunannya. Tiada apa disimpan sebelum anda tekan Simpan. Memerlukan rahsia <b>ANTHROPIC_API_KEY</b> di Supabase (lihat PANDUAN).</p></section>';
 }
 
 // ---------- Borang (modal) ----------
@@ -565,7 +565,7 @@ function mMeeting(ctx, m) {
     }, { wide: true });
 }
 function peopleChecks(orgId, sel) { var cs = orgId ? contactsOf(orgId) : []; return cs.length ? cs.map(function (c) { return '<label><input type="checkbox" name="people" data-multi="1" value="' + c.id + '"' + (sel.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + h(c.full_name) + (c.role ? ' · ' + h(c.role) : '') + '</label>'; }).join('') : '<span class="sub">' + (orgId ? 'Tiada PIC untuk organisasi ini. Tambah di halaman organisasi.' : 'Pilih organisasi dahulu') + '</span>'; }
-function actionRow() { return '<div class="row-ed"><input name="t_desc" class="desc" placeholder="Tindakan, cth: Hantar quotation" aria-label="Tindakan"><input name="t_who" placeholder="Siapa" value="Saya" aria-label="Siapa"><input name="t_due" type="date" aria-label="Tarikh akhir"><button type="button" class="btn sm" data-act="del-row" aria-label="Buang baris">✕</button></div>'; }
+function actionRow(t) { t = t || {}; return '<div class="row-ed"><input name="t_desc" class="desc" placeholder="Tindakan, cth: Hantar quotation" aria-label="Tindakan" value="' + h(t.description || '') + '"><input name="t_who" placeholder="Siapa" value="' + h(t.assignee || 'Saya') + '" aria-label="Siapa"><input name="t_due" type="date" aria-label="Tarikh akhir" value="' + h(t.due_date && /^\d{4}-\d{2}-\d{2}$/.test(t.due_date) ? t.due_date : '') + '"><button type="button" class="btn sm" data-act="del-row" aria-label="Buang baris">✕</button></div>'; }
 function mLog(ctx) {
   ctx = ctx || {}; var orgId = ctx.org || '';
   modal('Log perbualan', '<div class="fgrid">' + F('Organisasi *', sel('org_id', orgOptions(), orgId, 'Pilih…', 'required data-dep="org"')) + F('Projek', '<select name="project_id" data-dep="proj">' + opts(projOptions(orgId), ctx.project || '', '— Tiada projek —') + '</select>') +
@@ -595,10 +595,19 @@ function mDoc(ctx, d) {
     d ? { extra: '<button type="button" class="btn" style="margin-right:auto" data-act="del-doc" data-id="' + d.id + '">Padam</button>' } : null);
 }
 function mConteng() {
-  modal('Conteng pantas', F('Apa yang berlaku?', ta('body', '', 7, 'required placeholder="Taip apa sahaja. Susun kemudian."')), 'Simpan conteng', function (f) {
-    return run(async function () { await ins('inbox', [{ body: f.body }]); }, 'Conteng disimpan', ['inbox']).then(function (ok) { if (ok) closeModal(); });
-  });
+  modal('Conteng pantas', F('Apa yang berlaku?', ta('body', '', 7, 'required placeholder="Taip apa sahaja. cth: jumpa en wahid tsg, setuju usolli 19/11 40 pax, aku hantar quotation jumaat"')) +
+    '<div class="sub">"Simpan &amp; susun": PRM padankan organisasi, projek, PIC dan tindakan, kemudian anda semak sebelum disimpan.</div>', 'Simpan & susun',
+    function (f) { return saveConteng(f.body, S.submitter !== 'save'); },
+    { extra: '<button type="submit" class="btn" value="save">Simpan sahaja</button>' });
 }
+async function saveConteng(body, withAI) {
+  var row = null;
+  var ok = await run(async function () { row = (await ins('inbox', [{ body: body }]))[0]; }, withAI ? '' : 'Conteng disimpan', ['inbox']);
+  if (!ok) return;
+  closeModal();
+  if (withAI && row) aiSusun(row);
+}
+var SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 3v4M21 5h-4M5 17v4M7 19H3"/></svg>';
 function confirmDel(what, fn) { if (window.confirm('Padam ' + what + '? Tindakan ini tidak boleh diundur.')) fn(); }
 
 // ---------- peristiwa ----------
@@ -676,10 +685,11 @@ document.addEventListener('submit', function (e) {
   var form = e.target; e.preventDefault();
   if (form.id === 'login-form') return doLogin(form);
   if (form.id === 'search-form') { var q = $('#search-q').value.trim(); if (q) go('search', q); return; }
-  var btn = $('[type=submit]', form); if (btn) { btn.disabled = true; btn.setAttribute('data-busy', ''); }
+  S.submitter = e.submitter && e.submitter.value || '';
+  $$('[type=submit]', form).forEach(function (b) { b.disabled = true; b.setAttribute('data-busy', ''); });
   var f = formObj(form);
   if (form.dataset.form === 'modal' && S.onSubmit) { var r = S.onSubmit(f, form); if (!r || !r.then) unbusy(); }
-  else if (form.dataset.form === 'conteng') run(function () { return ins('inbox', [{ body: f.body }]); }, 'Conteng disimpan', ['inbox']);
+  else if (form.dataset.form === 'conteng') saveConteng(f.body, S.submitter === 'ai').finally(unbusy);
   else if (form.dataset.form === 'import') window.PRM_IMPORT(form).finally(unbusy);
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.onSubmit) closeModal(); });

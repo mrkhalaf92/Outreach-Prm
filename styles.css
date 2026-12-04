@@ -267,3 +267,10 @@ h1,.head h1,.modal h2,.login h1{font-family:'Fraunces',Georgia,serif;font-weight
   .funnel .l{font-size:10px}
   .head h1{font-size:26px}
 }
+/* Susun dengan AI */
+.ai-wait{display:flex;gap:14px;align-items:center;padding:6px 0}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold-strong);animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.ai-raw{margin:0;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line2);font:inherit;font-size:13px;white-space:pre-wrap;color:var(--soft);overflow-wrap:anywhere}
+.btn svg,.pill svg{width:16px;height:16px}
