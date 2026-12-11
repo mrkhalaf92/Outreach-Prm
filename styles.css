@@ -570,3 +570,4 @@ a.kc:hover{transform:translateY(-2px)}
 @media (max-width:860px){.side{flex:0 0 100%;width:auto;flex-direction:row;align-items:center;padding:10px 12px}.side nav{flex-direction:row;flex:1;justify-content:space-between}.side nav button{width:40px;height:40px;flex-shrink:0}}
 @media (max-width:860px){.side .brand{display:none}.side nav{overflow:visible}.side nav button{width:36px;height:40px}}
 @media (max-width:860px){.side{padding:8px 6px}.side nav{gap:0}.side nav button{width:34px;height:38px}.side nav button svg{width:19px;height:19px}}
+.kbar{display:block;width:100%}.rk .kbar{margin-top:8px;max-width:none;background:var(--surface-3)}
