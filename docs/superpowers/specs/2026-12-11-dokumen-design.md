@@ -3,7 +3,7 @@
 Tarikh: 11 Disember 2026 · Status: menunggu kelulusan
 
 ## Keputusan pengguna
-- Tab: **Proposal, Surat, Deck, Quotation, Lain-lain**, dan **Templat** (simpan semua templat).
+- Dua tab sahaja: **Dokumen | Templat** (ikut gambar kedua pengguna). Dalam tab Dokumen, jenis (**Proposal, Surat, Deck, Quotation, Lain-lain**) dipilih dengan butang bulat, bukan tab.
 - Status: **Draf, Semakan, Lulus, Dihantar** (dengan tarikh hantar).
 - **No. rujukan kekal, tetapi hanya untuk Surat.** Proposal (dan jenis lain) tiada no. rujukan.
 - Rekod kes "proposal sahaja" dan "proposal + surat serentak", ada atau tiada meeting: diterima cadangan di bawah.
@@ -19,9 +19,9 @@ Muat naik fail, versi/saiz fail, status "Viewed/Signed", push ke laman.
 - `reference_no` dibiarkan; data lama pada bukan-Surat tidak dipadam (dipapar jika ada).
 
 ## Reka bentuk
-Tajuk "Dokumen", baris kecil "N dokumen · RMX", butang **+ Dokumen**. Tab jenis dengan kiraan + **Templat**.
+Tajuk "Dokumen", baris kecil "N dokumen · RMX", butang **+ Dokumen**. Tab **Dokumen | Templat**.
 
-**Senarai setiap tab:** cip status (Semua, Draf, Semakan, Lulus, Dihantar) dengan kiraan; carian (tajuk / agensi / no. rujukan); jadual: Dokumen (ikon, tajuk, "Agensi · Projek", no. rujukan untuk Surat), Status + titik kemajuan 4 langkah, Nilai RM, Dihantar (tarikh · cara), Kemas kini; butang "Buka" ke pautan Drive; klik baris untuk edit.
+**Tab Dokumen:** baris butang jenis (Semua, Proposal, Surat, Deck, Quotation, Lain-lain) dengan kiraan; baris cip status (Semua, Draf, Semakan, Lulus, Dihantar) dengan kiraan; carian (tajuk / agensi / no. rujukan); jadual: Dokumen (ikon, tajuk, "Agensi · Projek", no. rujukan untuk Surat), Status + titik kemajuan 4 langkah, Nilai RM, Dihantar (tarikh · cara), Kemas kini; butang "Buka" ke pautan Drive; klik baris untuk edit.
 
 **Borang + Dokumen:**
 - Agensi & projek (wajib agensi; projek pilihan). Tiada kaitan meeting diperlukan.
@@ -34,7 +34,7 @@ Tajuk "Dokumen", baris kecil "N dokumen · RMX", butang **+ Dokumen**. Tab jenis
 
 *Cadangan saya:*
 - Garis masa agensi: dokumen dihantar pada tarikh & projek yang sama digabung satu baris "Proposal & Surat dihantar · 11 Dis".
-- Tab lalai = Proposal; tab terakhir diingat.
+- Butang jenis lalai = Semua; pilihan terakhir diingat.
 - Kad limau tab Agensi & "Files" guna status baharu.
 
 ## Ujian
