@@ -1,7 +1,7 @@
 /* Outreach PRM — aplikasi (HTML/JS biasa + Supabase) */
 'use strict';
 
-var VERSION = '1.5.1';
+var VERSION = '1.5.2';
 var M = {
   kategori: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'],
   hubungan: ['Baru', 'Aktif', 'Cold', 'VIP'],
@@ -134,7 +134,7 @@ function render() {
   catch (e) { console.error(e); el.innerHTML = '<div class="empty">Ralat memaparkan halaman: ' + h(e.message) + '</div>'; }
 }
 function header(sub, title, right) { return '<header class="head"><div><div class="sub">' + sub + '</div><h1>' + title + '</h1></div><div class="filters">' + (right || '') + '</div></header>'; }
-function kpi(label, v, sub, color, act) { return '<' + (act ? 'button type="button" ' + act : 'div') + ' class="kpi"><span class="sub">' + h(label) + '</span><span class="v" style="color:' + color + '">' + v + '</span><span style="font-size:12px;color:var(--faint)">' + h(sub) + '</span></' + (act ? 'button' : 'div') + '>'; }
+function kpi(label, v, sub, color, act) { return '<' + (act ? 'button type="button" ' + act : 'div') + ' class="kpi"><span class="sub">' + h(label) + '</span><span class="v" style="color:' + color + '">' + v + '</span><span style="font-size:0.75rem;color:var(--faint)">' + h(sub) + '</span></' + (act ? 'button' : 'div') + '>'; }
 function link(view, id, text, style) { return '<a href="#/' + view + '/' + encodeURIComponent(id) + '" style="color:var(--ink);text-decoration:none;font-weight:600;' + (style || '') + '">' + h(text) + '</a>'; }
 
 // ---------- aktiviti (timeline) ----------
@@ -241,7 +241,7 @@ function taskRow(x) {
   var p = projOf(x.project_id), t = today(), late = x.due_date && x.due_date < t && x.status !== 'Selesai';
   return '<div class="task' + (x.status === 'Selesai' ? ' done' : '') + '"><input type="checkbox" data-task-toggle="' + x.id + '"' + (x.status === 'Selesai' ? ' checked' : '') + ' aria-label="Tanda selesai: ' + h(x.description) + '">' +
     '<div style="flex:1;min-width:0"><div class="desc" style="font-weight:600;overflow-wrap:anywhere">' + h(x.description) + '</div><div class="sub">' + (p ? link('project', p.id, p.title, 'font-weight:500;color:var(--muted)') + ' · ' + h(orgName(p.org_id)) + ' · ' : '') + h(x.assignee || 'Saya') + '</div></div>' +
-    '<span class="mono" style="font-size:12px;white-space:nowrap;color:' + (late ? 'var(--red)' : 'var(--muted)') + '">' + (x.due_date ? (late ? 'Lewat ' : '') + fmtS(x.due_date) : '') + '</span>' +
+    '<span class="mono" style="font-size:0.75rem;white-space:nowrap;color:' + (late ? 'var(--red)' : 'var(--muted)') + '">' + (x.due_date ? (late ? 'Lewat ' : '') + fmtS(x.due_date) : '') + '</span>' +
     '<button type="button" class="btn sm" data-task-edit="' + x.id + '" aria-label="Edit tindakan">Edit</button></div>';
 }
 function docRow(d) {
@@ -253,7 +253,7 @@ function vInbox() {
   var open = sortBy(D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }), 'created_at', true);
   var done = sortBy(D.inbox.filter(function (x) { return x.status === 'Disusun'; }), 'processed_at', true);
   return header('Conteng pantas selepas meeting atau panggilan', 'Peti <span class="accent-word">Conteng</span>', '') +
-    '<form class="card" data-form="conteng"><label class="field" style="font-size:14px">Conteng baharu<textarea name="body" rows="5" required placeholder="Taip apa sahaja. cth: jumpa en wahid tsg, setuju usolli 19/11 40 pax, nak quotation minggu ni"></textarea></label>' +
+    '<form class="card" data-form="conteng"><label class="field" style="font-size:0.875rem">Conteng baharu<textarea name="body" rows="5" required placeholder="Taip apa sahaja. cth: jumpa en wahid tsg, setuju usolli 19/11 40 pax, nak quotation minggu ni"></textarea></label>' +
     '<div class="filters" style="justify-content:space-between"><span class="sub">PRM akan padankan agensi, projek, PIC dan tindakan. Anda semak dahulu sebelum disimpan.</span><span class="filters"><button type="submit" class="btn" value="save">Simpan sahaja</button><button type="submit" class="btn primary" value="ai">' + SPARK + 'Simpan &amp; susun</button></span></div></form>' +
     '<section class="card"><h2>Belum disusun (' + open.length + ')</h2>' + (open.length ? open.map(function (x) {
       return '<div class="inbox-item"><div class="meta sub mono">' + fmtDT(x.created_at) + '</div><pre>' + h(x.body) + '</pre><div class="filters">' +
@@ -285,13 +285,13 @@ function vOrgs() {
     list.map(function (o) {
       var ps = projectsOf(o.id), act = ps.filter(function (p) { return !closed(p); }).length, cs = contactsOf(o.id);
       var last = ps.map(function (p) { return p.last_activity; }).sort().pop();
-      return '<tr class="click" data-href="#/org/' + o.id + '"><td>' + link('org', o.id, o.name) + '</td><td style="color:var(--soft)">' + h(o.category) + '</td><td>' + badge(o.relationship, RC[o.relationship]) + '</td><td class="mono">' + act + ' / ' + ps.length + '</td><td style="color:var(--soft)">' + h(cs.map(function (c) { return c.full_name; }).slice(0, 2).join(', ') || '—') + (cs.length > 2 ? ' +' + (cs.length - 2) : '') + '</td><td class="mono" style="font-size:12px;color:var(--muted)">' + fmt(last) + '</td></tr>';
+      return '<tr class="click" data-href="#/org/' + o.id + '"><td>' + link('org', o.id, o.name) + '</td><td style="color:var(--soft)">' + h(o.category) + '</td><td>' + badge(o.relationship, RC[o.relationship]) + '</td><td class="mono">' + act + ' / ' + ps.length + '</td><td style="color:var(--soft)">' + h(cs.map(function (c) { return c.full_name; }).slice(0, 2).join(', ') || '—') + (cs.length > 2 ? ' +' + (cs.length - 2) : '') + '</td><td class="mono" style="font-size:0.75rem;color:var(--muted)">' + fmt(last) + '</td></tr>';
     }).join('') + '</tbody></table>' + (list.length ? '' : '<div class="empty" style="margin:16px">Tiada agensi sepadan</div>') + '</section>';
 }
 function vOrg(id) {
   var o = orgOf(id); if (!o) return notFound();
   var ps = sortBy(projectsOf(id), 'last_activity', true), cs = contactsOf(id);
-  return '<a href="#/orgs" style="font-size:13px;text-decoration:none">← Semua agensi</a>' +
+  return '<a href="#/orgs" style="font-size:0.8125rem;text-decoration:none">← Semua agensi</a>' +
     '<header class="head" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:8px"><div class="filters">' + badge(o.relationship, RC[o.relationship]) + '<span class="tag">' + h(o.category) + '</span></div><h1 style="margin:0">' + h(o.name) + '</h1>' + (o.notes ? '<div class="sub" style="white-space:pre-line;max-width:720px">' + h(o.notes) + '</div>' : '') + '</div>' +
     '<div class="filters"><button class="btn" data-act="edit-org" data-id="' + id + '">Edit</button><button class="btn" data-act="log" data-org="' + id + '">+ Log</button><button class="btn" data-act="new-project" data-org="' + id + '">+ Projek</button><button class="btn primary" data-act="meeting" data-org="' + id + '">+ Nota meeting</button></div></header>' +
     '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>PIC (' + cs.length + ')</h2><button class="btn sm" data-act="new-contact" data-org="' + id + '">+ PIC</button></div>' +
@@ -320,16 +320,16 @@ function vPipe() {
       '<button class="btn primary" data-act="new-project">+ Projek</button>') +
     '<div class="kanban">' + M.status.map(function (s) {
       var cards = sortBy(list.filter(function (p) { return p.status === s; }), 'last_activity', true);
-      return '<section class="col" data-col="' + h(s) + '" style="--c:' + DOT[s] + '"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:' + DOT[s] + '"></span><h2 style="margin:0;font-size:14px">' + s + '</h2></div><span class="mono" style="font-size:12px;color:var(--muted)">' + cards.length + '</span></div>' +
+      return '<section class="col" data-col="' + h(s) + '" style="--c:' + DOT[s] + '"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px"><div style="display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:' + DOT[s] + '"></span><h2 style="margin:0;font-size:0.875rem">' + s + '</h2></div><span class="mono" style="font-size:0.75rem;color:var(--muted)">' + cards.length + '</span></div>' +
         (cards.length ? cards.slice(0, 80).map(projCard).join('') : '<div class="empty">Tiada projek</div>') + '</section>';
     }).join('') + '</div>';
 }
 function projCard(p) {
   var fu = closed(p) ? (p.program_date ? 'Program ' + fmtS(p.program_date) : '') : (p.next_followup ? '→ ' + fmtS(p.next_followup) : '<span style="color:var(--red)">Tiada tarikh!</span>');
   return '<a href="#/project/' + p.id + '" class="kcard" style="text-decoration:none;color:var(--ink)"><span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:700;line-height:1.3">' + h(orgName(p.org_id)) + '</span>' + pB(p.priority) + '</span>' +
-    '<span style="font-size:13px;color:var(--soft)">' + h(p.title) + (p.program ? ' · ' + h(p.program) : '') + '</span>' +
+    '<span style="font-size:0.8125rem;color:var(--soft)">' + h(p.title) + (p.program ? ' · ' + h(p.program) : '') + '</span>' +
     (quiet(p) ? '<span class="badge" style="align-self:flex-start;background:var(--red-bg);color:var(--red)">Senyap ' + daysSince(p.last_activity) + ' hari</span>' : '') +
-    '<span style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);border-top:1px solid var(--line2);padding-top:8px"><span>' + h(p.next_action || '') + '</span><span class="mono">' + fu + '</span></span></a>';
+    '<span style="display:flex;justify-content:space-between;gap:8px;font-size:0.75rem;color:var(--muted);border-top:1px solid var(--line2);padding-top:8px"><span>' + h(p.next_action || '') + '</span><span class="mono">' + fu + '</span></span></a>';
 }
 function vProject(id) {
   var p = projOf(id); if (!p) return notFound();
@@ -338,10 +338,10 @@ function vProject(id) {
   var meetSoon = D.meetings.filter(function (m) { return m.project_id === id && new Date(m.meeting_at) >= new Date(); }).sort(function (a, b) { return String(a.meeting_at).localeCompare(String(b.meeting_at)); })[0];
   var next = p.status === 'Confirm' ? ['Program ' + (p.program || ''), p.program_date] : p.status === 'Selesai' ? ['Program selesai', p.program_date] : p.status === 'Reject' ? [p.next_followup ? 'Cuba semula' : 'Ditutup: ' + (p.reject_reason || ''), p.next_followup] : p.status === 'Berminat' && meetSoon ? ['Meeting: ' + meetSoon.title, dLocal(meetSoon.meeting_at)] : [p.next_action || 'Follow up', p.next_followup];
   var warn = !next[1] && !closed(p);
-  return '<a href="#/org/' + p.org_id + '" style="font-size:13px;text-decoration:none">← ' + h(o ? o.name : 'Agensi') + '</a>' +
+  return '<a href="#/org/' + p.org_id + '" style="font-size:0.8125rem;text-decoration:none">← ' + h(o ? o.name : 'Agensi') + '</a>' +
     '<header class="head" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:8px"><div class="filters">' + pB(p.priority) + sB(p.status) + (p.program ? '<span class="tag">' + h(p.program) + '</span>' : '') + (quiet(p) ? badge('Senyap ' + daysSince(p.last_activity) + ' hari', ['--red-bg', '--red']) : '') + '</div><h1 style="margin:0">' + h(p.title) + '</h1><div class="sub">' + (o ? link('org', o.id, o.name, 'color:var(--soft)') : '') + (p.value_rm != null ? ' · Nilai ' + rm(p.value_rm) : '') + '</div></div>' +
     '<div class="filters"><button class="btn" data-act="edit-project" data-id="' + id + '">Edit</button><button class="btn" data-act="status" data-id="' + id + '">Tukar status</button><button class="btn" data-act="log" data-org="' + p.org_id + '" data-project="' + id + '">+ Log</button><button class="btn primary" data-act="meeting" data-org="' + p.org_id + '" data-project="' + id + '">+ Nota meeting</button></div></header>' +
-    '<section class="card" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;background:' + (warn ? 'var(--red-bg)' : 'var(--warn-bg)') + ';border-color:' + (warn ? 'var(--red-line)' : 'var(--warn-line)') + '"><div><div style="font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)">Tindakan seterusnya</div><div style="font-size:16px;font-weight:700;margin-top:4px">' + h(next[0]) + '</div></div><div class="mono" style="color:' + (warn ? 'var(--red)' : 'var(--amber)') + '">' + (next[1] ? fmt(next[1]) : warn ? 'Tiada tarikh. Tekan "Tukar status"' : '') + '</div></section>' +
+    '<section class="card" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;background:' + (warn ? 'var(--red-bg)' : 'var(--warn-bg)') + ';border-color:' + (warn ? 'var(--red-line)' : 'var(--warn-line)') + '"><div><div style="font-size:0.7188rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)">Tindakan seterusnya</div><div style="font-size:1rem;font-weight:700;margin-top:4px">' + h(next[0]) + '</div></div><div class="mono" style="color:' + (warn ? 'var(--red)' : 'var(--amber)') + '">' + (next[1] ? fmt(next[1]) : warn ? 'Tiada tarikh. Tekan "Tukar status"' : '') + '</div></section>' +
     '<div class="row"><div style="flex:3 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px">' +
     '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Tindakan susulan (' + openT.length + ')</h2><button class="btn sm" data-act="new-task" data-project="' + id + '">+ Tindakan</button></div>' + (openT.length ? openT.map(taskRow).join('') : '<div class="empty">Tiada tindakan tertunggak</div>') + (doneT.length ? '<details><summary class="sub" style="cursor:pointer;padding-top:8px">' + doneT.length + ' selesai</summary>' + doneT.map(taskRow).join('') + '</details>' : '') + '</section>' +
     '<section class="card"><h2>Sejarah projek</h2>' + timeline(activities(function (x) { return x.project_id === id; }), false) + '</section></div>' +
@@ -354,7 +354,7 @@ function vMeetings() {
   var now = new Date();
   var up = D.meetings.filter(function (m) { return new Date(m.meeting_at) >= now; }).sort(function (a, b) { return String(a.meeting_at).localeCompare(String(b.meeting_at)); });
   var past = sortBy(D.meetings.filter(function (m) { return new Date(m.meeting_at) < now; }), 'meeting_at', true);
-  var row = function (m) { var ps = participants(m.id), p = projOf(m.project_id); return '<a href="#/meeting/' + m.id + '" class="listrow" style="text-decoration:none;color:var(--ink)"><div class="mono" style="font-size:12px;color:var(--muted);min-width:96px">' + fmtDT(m.meeting_at) + '</div><div style="flex:1;min-width:0"><div style="font-weight:600">' + h(m.title) + '</div><div class="sub">' + h(orgName(m.org_id)) + (p ? ' · ' + h(p.title) : '') + (ps.length ? ' · ' + h(ps.map(function (c) { return c.full_name; }).join(', ')) : '') + '</div>' + (m.summary ? '<div class="sub" style="margin-top:4px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(m.summary) + '</div>' : '') + '</div></a>'; };
+  var row = function (m) { var ps = participants(m.id), p = projOf(m.project_id); return '<a href="#/meeting/' + m.id + '" class="listrow" style="text-decoration:none;color:var(--ink)"><div class="mono" style="font-size:0.75rem;color:var(--muted);min-width:96px">' + fmtDT(m.meeting_at) + '</div><div style="flex:1;min-width:0"><div style="font-weight:600">' + h(m.title) + '</div><div class="sub">' + h(orgName(m.org_id)) + (p ? ' · ' + h(p.title) : '') + (ps.length ? ' · ' + h(ps.map(function (c) { return c.full_name; }).join(', ')) : '') + '</div>' + (m.summary ? '<div class="sub" style="margin-top:4px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(m.summary) + '</div>' : '') + '</div></a>'; };
   return header(D.meetings.length + ' meeting direkodkan', 'Meeting', '<button class="btn primary" data-act="meeting">+ Nota meeting</button>') +
     '<section class="card"><h2>Akan datang (' + up.length + ')</h2>' + (up.length ? up.map(row).join('') : '<div class="empty">Tiada meeting dijadualkan</div>') + '</section>' +
     '<section class="card"><h2>Lepas (' + past.length + ')</h2>' + (past.length ? past.slice(0, 100).map(row).join('') : '<div class="empty">Belum ada nota meeting</div>') + '</section>';
@@ -363,10 +363,10 @@ function vMeeting(id) {
   var m = byId('meetings', id); if (!m) return notFound();
   var ps = participants(id), p = projOf(m.project_id), tasks = D.tasks.filter(function (x) { return x.meeting_id === id; });
   var sec = function (t, v) { return v ? '<section class="card"><h2>' + t + '</h2><div style="white-space:pre-line;line-height:1.65;overflow-wrap:anywhere">' + h(v) + '</div></section>' : ''; };
-  return '<a href="#/calendar" style="font-size:13px;text-decoration:none">← Kalendar</a>' +
+  return '<a href="#/calendar" style="font-size:0.8125rem;text-decoration:none">← Kalendar</a>' +
     '<header class="head" style="align-items:flex-start"><div style="display:flex;flex-direction:column;gap:6px"><div class="sub mono">' + fmtDT(m.meeting_at) + (m.location ? ' · ' + h(m.location) : '') + '</div><h1 style="margin:0">' + h(m.title) + '</h1><div class="sub">' + link('org', m.org_id, orgName(m.org_id), 'color:var(--soft)') + (p ? ' · ' + link('project', p.id, p.title, 'color:var(--soft)') : '') + '</div></div>' +
     '<div class="filters"><button class="btn" data-act="del-meeting" data-id="' + id + '">Padam</button><button class="btn primary" data-act="edit-meeting" data-id="' + id + '">Edit nota</button></div></header>' +
-    '<section class="card"><h2>Peserta</h2>' + (ps.length ? '<div class="filters">' + ps.map(function (c) { return '<span class="tag" style="font-size:13px;padding:4px 10px">' + h(c.full_name) + (c.role ? ' · ' + h(c.role) : '') + '</span>'; }).join('') + '</div>' : '<div class="empty">Tiada peserta direkod</div>') + '</section>' +
+    '<section class="card"><h2>Peserta</h2>' + (ps.length ? '<div class="filters">' + ps.map(function (c) { return '<span class="tag" style="font-size:0.8125rem;padding:4px 10px">' + h(c.full_name) + (c.role ? ' · ' + h(c.role) : '') + '</span>'; }).join('') + '</div>' : '<div class="empty">Tiada peserta direkod</div>') + '</section>' +
     (!m.summary && !m.decisions && new Date(m.meeting_at) > new Date() ? '<div class="card" style="background:var(--purple-bg);border-color:transparent">Meeting ini dijadualkan. Selepas meeting, tekan <b>Edit nota</b> untuk isi ringkasan, keputusan dan tindakan.</div>' : '') +
     sec('Ringkasan perbincangan', m.summary) + sec('Keputusan', m.decisions) +
     '<section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Tindakan susulan (' + tasks.length + ')</h2><button class="btn sm" data-act="new-task" data-project="' + (m.project_id || '') + '" data-meeting="' + id + '">+ Tindakan</button></div>' + (tasks.length ? tasks.map(taskRow).join('') : '<div class="empty">Tiada tindakan</div>') + '</section>' +
@@ -394,7 +394,7 @@ function vDocs() {
     '<div class="filters" role="group" aria-label="Status dokumen">' + [''].concat(M.docStatus).map(function (s) { return '<button type="button" class="pill" data-dstatus="' + h(s) + '" aria-pressed="' + (f.dstatus === s) + '">' + h(s || 'Semua') + ' · ' + D.documents.filter(function (d) { return !s || d.status === s; }).length + '</button>'; }).join('') +
     '<select data-f="dtype" aria-label="Jenis" style="height:38px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:0 12px">' + opts(M.docType, f.dtype, 'Semua jenis') + '</select></div>' +
     '<section class="card scroll" style="padding:0"><table class="tbl" style="min-width:960px"><thead><tr><th>Dokumen</th><th>Agensi / projek</th><th>No. rujukan</th><th>Status</th><th>Dihantar</th><th>Tarikh akhir</th><th></th></tr></thead><tbody>' +
-    list.map(function (d) { var p = projOf(d.project_id); return '<tr><td><a href="#" data-doc-edit="' + d.id + '" style="color:var(--ink);font-weight:600;text-decoration:none">' + h(d.title) + '</a><div class="sub">' + h(d.doc_type) + '</div></td><td>' + link('org', d.org_id, orgName(d.org_id), 'font-weight:500') + (p ? '<div class="sub">' + h(p.title) + '</div>' : '') + '</td><td class="mono" style="font-size:12px">' + h(d.reference_no || '—') + '</td><td><select data-doc-status="' + d.id + '" aria-label="Status ' + h(d.title) + '" style="height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);padding:0 8px">' + opts(M.docStatus, d.status) + '</select></td><td class="mono" style="font-size:12px">' + fmt(d.sent_at) + (d.sent_method ? '<div class="sub">' + h(d.sent_method) + '</div>' : '') + '</td><td class="mono" style="font-size:12px">' + fmt(d.due_date) + '</td><td>' + (d.file_url ? '<a href="' + h(safeUrl(d.file_url)) + '" target="_blank" rel="noopener">Buka</a>' : '') + '</td></tr>'; }).join('') +
+    list.map(function (d) { var p = projOf(d.project_id); return '<tr><td><a href="#" data-doc-edit="' + d.id + '" style="color:var(--ink);font-weight:600;text-decoration:none">' + h(d.title) + '</a><div class="sub">' + h(d.doc_type) + '</div></td><td>' + link('org', d.org_id, orgName(d.org_id), 'font-weight:500') + (p ? '<div class="sub">' + h(p.title) + '</div>' : '') + '</td><td class="mono" style="font-size:0.75rem">' + h(d.reference_no || '—') + '</td><td><select data-doc-status="' + d.id + '" aria-label="Status ' + h(d.title) + '" style="height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);padding:0 8px">' + opts(M.docStatus, d.status) + '</select></td><td class="mono" style="font-size:0.75rem">' + fmt(d.sent_at) + (d.sent_method ? '<div class="sub">' + h(d.sent_method) + '</div>' : '') + '</td><td class="mono" style="font-size:0.75rem">' + fmt(d.due_date) + '</td><td>' + (d.file_url ? '<a href="' + h(safeUrl(d.file_url)) + '" target="_blank" rel="noopener">Buka</a>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table>' + (list.length ? '' : '<div class="empty" style="margin:16px">Tiada dokumen</div>') + '</section>';
 }
 function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? u : '#'; }
@@ -415,7 +415,7 @@ function vCal() {
     cells += '<div class="cell" style="background:' + (inM ? 'var(--surface)' : 'var(--surface-2)') + '">' + (inM ? '<div class="num" style="' + (iso === t ? 'background:var(--accent);color:var(--on-accent)' : '') + '">' + d + '</div>' + (ev[d] || []).slice(0, 5).map(function (e) { var k = K[e[0]]; return '<a href="' + e[2] + '" class="ev" style="background:' + cv(k[0]) + ';color:' + cv(k[1]) + ';text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(e[1]) + '</a>'; }).join('') + ((ev[d] || []).length > 5 ? '<span class="sub">+' + (ev[d].length - 5) + ' lagi</span>' : '') : '') + '</div>';
   }
   return header('Meeting, program, follow-up, tindakan &amp; dokumen', 'Kalendar', '<button class="btn" data-cal="-1" aria-label="Bulan sebelum">‹</button><span style="font-weight:700;min-width:140px;text-align:center">' + BULAN[m] + ' ' + y + '</span><button class="btn" data-cal="1" aria-label="Bulan seterusnya">›</button>') +
-    '<div class="filters" style="gap:16px;font-size:13px;color:var(--soft)">' + Object.keys(K).map(function (k) { return '<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:' + cv(K[k][0]) + ';border:1px solid ' + cv(K[k][1]) + '"></span>' + K[k][2] + '</span>'; }).join('') + '</div>' +
+    '<div class="filters" style="gap:16px;font-size:0.8125rem;color:var(--soft)">' + Object.keys(K).map(function (k) { return '<span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:' + cv(K[k][0]) + ';border:1px solid ' + cv(K[k][1]) + '"></span>' + K[k][2] + '</span>'; }).join('') + '</div>' +
     '<section class="card scroll" style="padding:0"><div class="cal">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('') + cells + '</div></section>';
 }
 
@@ -495,7 +495,7 @@ function mStatus(p, to) {
   S.ms = to || p.status;
   var body = function () {
     var s = S.ms, won = s === 'Confirm' || s === 'Selesai';
-    return '<div class="sub">Sekarang: ' + sB(p.status) + '</div><fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:8px">Status baharu *</legend><div class="sgrid">' + M.status.map(function (x) { return '<button type="button" data-ms="' + x + '" aria-pressed="' + (x === s) + '">' + x + '</button>'; }).join('') + '</div></fieldset>' +
+    return '<div class="sub">Sekarang: ' + sB(p.status) + '</div><fieldset style="border:0;padding:0;margin:0"><legend style="font-size:0.8125rem;font-weight:600;margin-bottom:8px">Status baharu *</legend><div class="sgrid">' + M.status.map(function (x) { return '<button type="button" data-ms="' + x + '" aria-pressed="' + (x === s) + '">' + x + '</button>'; }).join('') + '</div></fieldset>' +
       (s === 'Berminat' ? '<div class="box fgrid" style="background:var(--amber-bg)">' + F('Tarikh &amp; masa meeting (jika ada)', inp('meeting_at', '', 'type="datetime-local"')) + F('Lokasi / pautan', inp('location', '', 'placeholder="cth: Pejabat TSG / Google Meet"')) + F('Tajuk meeting', inp('mtitle', 'Meeting ' + orgName(p.org_id)), true) + '<div class="sub" style="grid-column:1/-1">Isi tarikh meeting jika sudah ditetapkan; ia akan masuk Kalendar.</div></div>' : '') +
       (won ? '<div class="box fgrid" style="background:var(--green-tint)">' + F('Program' + (s === 'Confirm' ? ' *' : ''), sel('program', M.program, p.program, '—', s === 'Confirm' ? 'required' : '')) + F('Tarikh program' + (s === 'Confirm' ? ' *' : ''), inp('program_date', p.program_date, 'type="date"' + (s === 'Confirm' ? ' required' : ''))) + F('Nilai (RM)', inp('value_rm', p.value_rm, 'inputmode="decimal"')) + '</div>' : '') +
       (s === 'Reject' ? '<div class="box" style="background:var(--rej-tint)">' + F('Sebab ditolak *', sel('reject_reason', M.sebabReject, p.reject_reason, null, 'required')) + '<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" name="retry" style="width:20px;height:20px;accent-color:var(--accent)"> Ingatkan saya cuba semula selepas 6 bulan</label></div>' : '') +
