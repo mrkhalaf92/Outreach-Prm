@@ -19,7 +19,7 @@ async function aiError(res) {
 
 /** Susun satu conteng. item: rekod inbox ({id, body, created_at}). */
 async function aiSusun(item) {
-  modal('PRM sedang menyusun…', '<div class="ai-wait"><span class="spin" aria-hidden="true"></span><div><b>Membaca conteng dan memadankan dengan organisasi, projek dan PIC sedia ada.</b><div class="sub">Biasanya beberapa saat.</div></div></div>' +
+  modal('PRM sedang menyusun…', '<div class="ai-wait"><span class="spin" aria-hidden="true"></span><div><b>Membaca conteng dan memadankan dengan agensi, projek dan PIC sedia ada.</b><div class="sub">Biasanya beberapa saat.</div></div></div>' +
     '<pre class="ai-raw">' + h(item.body) + '</pre>', 'Tunggu…', function () {});
   var btn = $('#modal-root [type=submit]'); if (btn) btn.disabled = true;
   var created = item.created_at ? new Date(item.created_at) : new Date();
@@ -52,14 +52,14 @@ function mReview(p, item) {
   var existingIds = (p.participants || []).map(function (x) { return x.contact_id; }).filter(function (id) { return id && byId('contacts', id); });
   var newPeople = (p.participants || []).filter(function (x) { return !x.contact_id && x.new_name; });
   S.rv = { kind: p.kind === 'interaction' ? 'interaction' : 'meeting', item: item };
-  var orgOpts = [[NEW, '+ Organisasi baharu…']].concat(orgOptions());
+  var orgOpts = [[NEW, '+ Agensi baharu…']].concat(orgOptions());
   var dt = mt.meeting_at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(mt.meeting_at) ? mt.meeting_at.slice(0, 16) : localDT(item.created_at || new Date().toISOString());
   var body =
     (p.notes_for_user ? '<div class="tip gold"><b>Nota AI:</b> ' + h(p.notes_for_user) + '</div>' : '') +
     '<div class="filters" role="group" aria-label="Jenis rekod"><button type="button" class="pill" data-rv-kind="meeting" aria-pressed="' + (S.rv.kind === 'meeting') + '">Nota meeting</button><button type="button" class="pill" data-rv-kind="interaction" aria-pressed="' + (S.rv.kind === 'interaction') + '">Log perbualan</button></div>' +
     '<div class="fgrid">' +
-    F('Organisasi *', '<select name="org_id" data-dep="rv-org" required>' + opts(orgOpts, orgSel, 'Pilih…') + '</select>') +
-    '<div data-rv-neworg class="fgrid" style="grid-column:1/-1;' + (orgSel === NEW ? '' : 'display:none') + '">' + F('Nama organisasi baharu', inp('org_new', org.new_name || '')) + F('Kategori', sel('org_cat', M.kategori, org.category || 'Lain-Lain')) + '</div>' +
+    F('Agensi *', '<select name="org_id" data-dep="rv-org" required>' + opts(orgOpts, orgSel, 'Pilih…') + '</select>') +
+    '<div data-rv-neworg class="fgrid" style="grid-column:1/-1;' + (orgSel === NEW ? '' : 'display:none') + '">' + F('Nama agensi baharu', inp('org_new', org.new_name || '')) + F('Kategori', sel('org_cat', M.kategori, org.category || 'Lain-Lain')) + '</div>' +
     F('Projek', '<select name="project_id" data-dep="rv-proj">' + projOptsRv(orgSel === NEW ? null : orgSel, projSel) + '</select>') +
     '<div data-rv-newproj class="fgrid" style="grid-column:1/-1;' + (projSel === NEW ? '' : 'display:none') + '">' + F('Tajuk projek baharu', inp('proj_new', pr.new_title || 'Outreach ' + new Date().getFullYear())) + F('Program', sel('proj_prog', M.program, pr.program, '—')) + '</div>' +
     '</div>' +
@@ -67,7 +67,7 @@ function mReview(p, item) {
     F('Ringkasan perbincangan', ta('m_summary', mt.summary, 3), true) + F('Keputusan', ta('m_decisions', mt.decisions, 2), true) + '</div>' +
     '<div data-rv-sec="interaction" class="fgrid"' + (S.rv.kind === 'interaction' ? '' : ' hidden') + '>' + F('Saluran', sel('i_channel', M.channel, it.channel || 'WhatsApp')) + F('Tarikh', inp('i_date', it.happened_on || dLocal(item.created_at) || today(), 'type="date"')) + F('Apa yang berlaku *', ta('i_summary', it.summary, 3), true) + '</div>' +
     '<div class="field">Peserta / PIC<div class="checks" data-rv-people>' + rvPeople(orgSel === NEW ? null : orgSel, existingIds) + '</div>' +
-    (newPeople.length ? '<div class="sub" style="font-weight:400">PIC baharu (akan ditambah ke organisasi):</div><div class="checks">' + newPeople.map(function (x, i) { return '<label><input type="checkbox" name="np_on_' + i + '" checked> <input name="np_name_' + i + '" value="' + h(x.new_name) + '" style="border:0;background:transparent;color:inherit;font:inherit;width:140px" aria-label="Nama PIC baharu"><input name="np_role_' + i + '" value="' + h(x.role || '') + '" placeholder="Jawatan" style="border:0;background:transparent;color:var(--muted);font:inherit;width:100px" aria-label="Jawatan"></label>'; }).join('') + '</div>' : '') + '</div>' +
+    (newPeople.length ? '<div class="sub" style="font-weight:400">PIC baharu (akan ditambah ke agensi):</div><div class="checks">' + newPeople.map(function (x, i) { return '<label><input type="checkbox" name="np_on_' + i + '" checked> <input name="np_name_' + i + '" value="' + h(x.new_name) + '" style="border:0;background:transparent;color:inherit;font:inherit;width:140px" aria-label="Nama PIC baharu"><input name="np_role_' + i + '" value="' + h(x.role || '') + '" placeholder="Jawatan" style="border:0;background:transparent;color:var(--muted);font:inherit;width:100px" aria-label="Jawatan"></label>'; }).join('') + '</div>' : '') + '</div>' +
     '<div class="field">Tindakan susulan<div class="rows-ed" data-rows>' + ((p.tasks || []).length ? p.tasks.map(function (t) { return actionRow(t); }).join('') : actionRow()) + '</div><button type="button" class="btn sm" data-act="add-row" style="align-self:flex-start">+ Tambah tindakan</button></div>' +
     '<div class="box" style="background:var(--surface-2)"><div style="font-weight:700">Kemas kini projek</div><div class="fgrid">' +
     F('Status baharu', sel('u_status', M.status, up.status || '', '— Kekal —')) + F('Follow-up seterusnya', inp('u_followup', up.next_followup || '', 'type="date"')) +
@@ -85,20 +85,20 @@ function projOptsRv(orgId, sel0) {
 function rvPeople(orgId, checked) {
   var cs = orgId ? contactsOf(orgId) : [];
   return cs.length ? cs.map(function (c) { return '<label><input type="checkbox" name="people" data-multi="1" value="' + c.id + '"' + (checked.indexOf(c.id) >= 0 ? ' checked' : '') + '>' + h(c.full_name) + (c.role ? ' · ' + h(c.role) : '') + '</label>'; }).join('')
-    : '<span class="sub" style="font-weight:400">' + (orgId ? 'Tiada PIC tersimpan untuk organisasi ini.' : 'Organisasi baharu: belum ada PIC tersimpan.') + '</span>';
+    : '<span class="sub" style="font-weight:400">' + (orgId ? 'Tiada PIC tersimpan untuk agensi ini.' : 'Agensi baharu: belum ada PIC tersimpan.') + '</span>';
 }
 
 async function rvSave(f, form) {
   var kind = S.rv.kind, item = S.rv.item, t = today();
-  if (!f.org_id) return toast('Pilih organisasi', true);
-  if (f.org_id === NEW && !f.org_new) return toast('Isi nama organisasi baharu', true);
+  if (!f.org_id) return toast('Pilih agensi', true);
+  if (f.org_id === NEW && !f.org_new) return toast('Isi nama agensi baharu', true);
   if (f.project_id === NEW && !f.proj_new) return toast('Isi tajuk projek baharu', true);
   if (kind === 'meeting' && !f.m_title) return toast('Isi tajuk meeting', true);
   if (kind === 'interaction' && !f.i_summary) return toast('Isi apa yang berlaku', true);
   var st = f.u_status;
   if (st === 'Confirm' && !f.u_progdate) return toast('Status Confirm perlukan tarikh program', true);
-  if (st && M.closed.indexOf(st) < 0 && st !== 'Meeting' && !f.u_followup) f.u_followup = addDays(t, 7);
-  var tasks = $$('[data-rows] .row-ed', form).map(function (r) { return { description: $('[name=t_desc]', r).value.trim(), assignee: $('[name=t_who]', r).value.trim() || 'Saya', due_date: $('[name=t_due]', r).value || null }; }).filter(function (x) { return x.description; });
+  if (st && M.closed.indexOf(st) < 0 && !f.u_followup) f.u_followup = addDays(t, 7);
+  var tasks = $$('[data-rows] .row-ed', form).map(function (r) { return { description: $('[name=t_desc]', r).value.trim(), assignee: $('[name=t_who]', r).value || 'Saya', due_date: $('[name=t_due]', r).value || null }; }).filter(function (x) { return x.description; });
   var newPeople = [];
   for (var i = 0; form.elements['np_name_' + i]; i++) if (form.elements['np_on_' + i].checked && form.elements['np_name_' + i].value.trim()) newPeople.push({ full_name: form.elements['np_name_' + i].value.trim(), role: form.elements['np_role_' + i].value.trim() || null });
   var value = f.u_value ? Number(String(f.u_value).replace(/[^\d.]/g, '')) : null;
@@ -127,10 +127,9 @@ async function rvSave(f, form) {
       if (value != null) patch.value_rm = value;
       if (st) {
         patch.status = st;
-        if (st === 'Confirm' || st === 'Done' || st === 'Reject') { patch.next_followup = null; patch.next_action = null; }
-        if (st === 'Done') patch.priority = 'Done';
+        if (M.closed.indexOf(st) >= 0) { patch.next_followup = null; patch.next_action = null; }
         if (st === 'Reject') patch.reject_reason = f.u_reason || 'Lain-lain';
-        if (st === 'Meeting' && kind === 'meeting') patch.next_followup = dLocal(new Date(f.m_at || new Date()).toISOString());
+        if (st === 'Berminat' && kind === 'meeting' && !f.u_followup) patch.next_followup = dLocal(new Date(f.m_at || new Date()).toISOString());
       }
       await upd('projects', projId, patch);
       if (st) await ins('interactions', [{ org_id: orgId, project_id: projId, channel: 'Status', summary: 'Status → ' + st + ' (disusun daripada conteng)' }]);

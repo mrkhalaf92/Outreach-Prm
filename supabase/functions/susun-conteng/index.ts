@@ -41,7 +41,7 @@ function json(body: unknown, status: number, origin: string | null): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 }
 
-const STATUS = ["Baru", "Need to Call", "Waiting Proposal", "Meeting", "Follow Up", "Confirm", "Reject", "Done"];
+const STATUS = ["Kenalan baru", "Berminat", "Tunggu lulus", "Confirm", "Selesai", "Reject"];
 const CATEGORY = ["Kerajaan", "Swasta", "Sekolah / Tadika", "Pusat Zakat", "Persatuan", "Lain-Lain"];
 const PROGRAM = ["Usolli", "Suloh", "BPBAQ", "FBA", "Lain-Lain"];
 const CHANNEL = ["Call", "WhatsApp", "E-mel", "Meeting", "Surat", "Lain-lain"];
@@ -86,14 +86,14 @@ const SYSTEM = `Anda pembantu Outreach PRM untuk pasukan outreach Geng Ngaji Glo
 Tugas: susun satu "conteng" (nota kasar selepas meeting atau panggilan, biasanya Bahasa Melayu santai dengan singkatan) menjadi rekod tersusun, dan padankan dengan rekod sedia ada yang diberi dalam KONTEKS.
 
 Peraturan:
-- Padankan organisasi, projek dan PIC dengan KONTEKS menggunakan nama, singkatan dan ejaan hampir sama (cth "tsg" = "Tenaga Switchgear (TSG)", "ustzh shimah" = "Ustzh Shimah"). Isi match_id/contact_id dengan id tepat dari KONTEKS.
+- Padankan agensi, projek dan PIC dengan KONTEKS menggunakan nama, singkatan dan ejaan hampir sama (cth "tsg" = "Tenaga Switchgear (TSG)", "ustzh shimah" = "Ustzh Shimah"). Isi match_id/contact_id dengan id tepat dari KONTEKS.
 - Hanya jika tiada padanan munasabah, isi new_name / new_title / new_name (PIC) dan biarkan id null. Jangan isi kedua-duanya.
-- Projek mesti milik organisasi yang dipadankan. Jika organisasi ada satu projek aktif sahaja, pilih projek itu melainkan conteng jelas menyebut projek lain.
+- Projek mesti milik agensi yang dipadankan. Jika agensi ada satu projek aktif sahaja, pilih projek itu melainkan conteng jelas menyebut projek lain.
 - kind = "meeting" jika conteng menerangkan perjumpaan (bersemuka atau dalam talian). kind = "interaction" untuk panggilan, WhatsApp, e-mel atau kemas kini ringkas. Untuk kind yang tidak dipilih, isi medan wajibnya dengan ringkasan pendek yang sama.
 - Tarikh dan masa: tukar tarikh relatif ("jumaat ni", "minggu depan", "esok") kepada tarikh sebenar berdasarkan TARIKH CONTENG. Format tarikh YYYY-MM-DD; meeting_at format YYYY-MM-DDTHH:MM waktu Malaysia. Jika masa meeting tidak disebut, guna masa conteng dibuat. Jika tarikh tidak boleh ditentukan, null.
 - Jangan reka maklumat. Nama, jumlah, tarikh dan nilai yang tidak disebut kekal null atau tiada dalam senarai.
 - tasks: tindakan susulan yang jelas sahaja. assignee "Saya" jika penulis conteng yang buat ("aku", "saya", atau tiada subjek), atau nama orang yang disebut.
-- project_update: cadangkan status baharu hanya jika conteng jelas menunjukkannya (setuju/confirm → "Confirm"; minta proposal → "Waiting Proposal"; set meeting → "Meeting"; tolak → "Reject"; tunggu jawapan → "Follow Up"). Untuk status selain Confirm/Reject/Done, cadangkan next_followup (tarikh tindakan seterusnya yang paling awal; jika tiada, 7 hari selepas tarikh conteng). Untuk Confirm, isi program_date jika disebut.
+- project_update: cadangkan status baharu hanya jika conteng jelas menunjukkannya (kenalan pertama / baru WhatsApp atau call → "Kenalan baru"; berminat, minta proposal atau set meeting tetapi proposal belum dihantar → "Berminat"; proposal sudah dihantar dan tunggu kelulusan → "Tunggu lulus"; setuju/confirm → "Confirm"; program sudah berlangsung → "Selesai"; tolak → "Reject"). Untuk status selain Confirm/Selesai/Reject, cadangkan next_followup (tarikh tindakan seterusnya yang paling awal; jika tiada, 7 hari selepas tarikh conteng). Untuk Confirm, isi program_date jika disebut.
 - Program GNG: Usolli, Suloh, BPBAQ, FBA (Fatihah = FBA). Lain-Lain jika program lain.
 - summary dan decisions: ayat penuh Bahasa Melayu yang kemas, ringkas, berdasarkan conteng.
 - notes_for_user: satu atau dua ayat tentang andaian yang anda buat atau perkara yang perlu pengguna semak (cth tarikh yang ditafsir, padanan yang kurang pasti). Kosongkan jika tiada.`;

@@ -51,11 +51,11 @@
       var logs = fLog ? parseCSV(await readFile(fLog)) : [];
       var props = fProp ? parseCSV(await readFile(fProp)) : [];
       var existing = (await sb.from('orgs').select('id', { count: 'exact', head: true })).count || 0;
-      if (existing && !window.confirm('Sudah ada ' + existing + ' organisasi. Import akan MENAMBAH data (mungkin berganda). Teruskan?')) return say('Dibatalkan');
-      var M = { kat: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'], st: ['Baru', 'Need to Call', 'Waiting Proposal', 'Meeting', 'Follow Up', 'Confirm', 'Reject', 'Done'], pr: ['Urgent', 'Hold', 'Done', 'None'], prog: ['Usolli', 'Suloh', 'BPBAQ', 'FBA', 'Lain-Lain'] };
+      if (existing && !window.confirm('Sudah ada ' + existing + ' agensi. Import akan MENAMBAH data (mungkin berganda). Teruskan?')) return say('Dibatalkan');
+      var M = { kat: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'], st: { 'Baru': 'Kenalan baru', 'Need to Call': 'Kenalan baru', 'Waiting Proposal': 'Berminat', 'Meeting': 'Berminat', 'Follow Up': 'Tunggu lulus', 'Confirm': 'Confirm', 'Reject': 'Reject', 'Done': 'Selesai' }, pr: { 'Urgent': 'Segera', 'Hold': 'Hold' }, prog: ['Usolli', 'Suloh', 'BPBAQ', 'FBA', 'Lain-Lain'] };
 
-      // 1. Organisasi (satu bagi setiap nama unik)
-      say('Mengimport organisasi…');
+      // 1. Agensi (satu bagi setiap nama unik)
+      say('Mengimport agensi…');
       var groups = {}, order = [];
       ag.forEach(function (a) { if (!a.Nama) return; var k = norm(a.Nama); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(a); });
       var orgRows = order.map(function (k) {
@@ -66,7 +66,7 @@
       var orgsIns = await insertChunks(sb, 'orgs', orgRows, 'id, legacy_id');
       var orgId = {}; orgsIns.forEach(function (o) { orgId[o.legacy_id] = o.id; });
 
-      // 2. PIC (unik bagi setiap organisasi)
+      // 2. PIC (unik bagi setiap agensi)
       say('Mengimport PIC…');
       var cRows = [], seen = {};
       ag.forEach(function (a) {
@@ -80,10 +80,10 @@
       // 3. Projek (satu bagi setiap rekod agensi lama)
       say('Mengimport projek…');
       var pRows = ag.filter(function (a) { return a.Nama; }).map(function (a) {
-        var stt = pick(a.Status, M.st, 'Baru');
+        var stt = M.st[String(a.Status || '').trim()] || pick(a.Status, ['Kenalan baru', 'Berminat', 'Tunggu lulus', 'Confirm', 'Selesai', 'Reject'], 'Kenalan baru');
         return {
           org_id: orgId[norm(a.Nama)], title: (a.Program ? a.Program + ' – ' : 'Outreach – ') + (a.Sumber ? String(a.Sumber).split('!')[0] : '2026'),
-          program: pick(a.Program, M.prog, null), status: stt, priority: pick(a.Priority, M.pr, 'None'),
+          program: pick(a.Program, M.prog, null), status: stt, priority: M.pr[String(a.Priority || '').trim()] || 'Sederhana',
           next_followup: date(a.FollowUp), next_action: a.Tindakan || null, program_date: date(a.TarikhProgram), value_rm: num(a.NilaiRM),
           reject_reason: stt === 'Reject' ? (a.SebabReject || 'Lain-lain') : null,
           last_activity: (date(a.KemasKiniTerakhir) || date(a.TarikhApproach) || new Date().toISOString().slice(0, 10)) + 'T09:00:00+08:00',
@@ -109,15 +109,15 @@
 
       // 5. Proposal → dokumen
       say('Mengimport dokumen…');
-      var DS = { 'Perlu buat': 'Draf', 'Dihantar': 'Telah Dihantar', 'Diterima': 'Diterima/Selesai', 'Ditangguh': 'Draf' };
+      var DS = { 'Perlu buat': 'Draf', 'Dihantar': 'Dihantar', 'Diterima': 'Dihantar', 'Ditangguh': 'Draf' };
       var dRows = props.map(function (x) {
         var p = projBy[x.AgensiID]; if (!p) return null;
-        var t = ['Surat', 'Proposal', 'Paper', 'Deck'].indexOf(x.Jenis) >= 0 ? x.Jenis : 'Lain-lain';
-        return { org_id: p.org_id, project_id: p.id, doc_type: t, title: t + ' ' + (x.Program || ''), status: DS[x.Status] || 'Draf', file_url: x.Pautan || null, value_rm: num(x.NilaiRM), sent_at: x.Status === 'Dihantar' ? date(x.Tarikh) : null };
+        var t = x.Jenis === 'Paper' ? 'Proposal' : ['Surat', 'Proposal', 'Deck', 'Quotation'].indexOf(x.Jenis) >= 0 ? x.Jenis : 'Lain-lain';
+        return { org_id: p.org_id, project_id: p.id, doc_type: t, title: t + ' ' + (x.Program || ''), status: DS[x.Status] || 'Draf', file_url: x.Pautan || null, value_rm: num(x.NilaiRM), sent_at: x.Status === 'Dihantar' || x.Status === 'Diterima' ? date(x.Tarikh) : null };
       }).filter(Boolean);
       if (dRows.length) await insertChunks(sb, 'documents', dRows);
 
-      var done = 'Import selesai: ' + orgRows.length + ' organisasi, ' + cRows.length + ' PIC, ' + pRows.length + ' projek, ' + lRows.length + ' log, ' + dRows.length + ' dokumen.';
+      var done = 'Import selesai: ' + orgRows.length + ' agensi, ' + cRows.length + ' PIC, ' + pRows.length + ' projek, ' + lRows.length + ' log, ' + dRows.length + ' dokumen.';
       if (window.PRM_RELOAD) await window.PRM_RELOAD();
       st = document.getElementById('import-status');
       if (st) st.textContent = done;

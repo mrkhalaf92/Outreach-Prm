@@ -26,6 +26,7 @@ create table if not exists public.orgs (
     check (category in ('Kerajaan','Swasta','Sekolah / Tadika','Pusat Zakat','Persatuan','Lain-Lain')),
   relationship text not null default 'Baru' check (relationship in ('Baru','Aktif','Cold','VIP')),
   notes text,
+  address text,
   legacy_id text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -53,9 +54,9 @@ create table if not exists public.projects (
   org_id uuid not null references public.orgs(id) on delete cascade,
   title text not null,
   program text check (program in ('Usolli','Suloh','BPBAQ','FBA','Lain-Lain')),
-  status text not null default 'Baru'
-    check (status in ('Baru','Need to Call','Waiting Proposal','Meeting','Follow Up','Confirm','Reject','Done')),
-  priority text not null default 'None' check (priority in ('Urgent','Hold','Done','None')),
+  status text not null default 'Kenalan baru'
+    check (status in ('Kenalan baru','Berminat','Tunggu lulus','Confirm','Selesai','Reject')),
+  priority text not null default 'Sederhana' check (priority in ('Segera','Sederhana','Hold')),
   next_followup date,
   next_action text,
   program_date date,
@@ -97,11 +98,11 @@ create table if not exists public.documents (
   org_id uuid not null references public.orgs(id) on delete cascade,
   project_id uuid references public.projects(id) on delete set null,
   contact_id uuid references public.contacts(id) on delete set null,
-  doc_type text not null default 'Surat' check (doc_type in ('Surat','Proposal','Paper','Deck','Lain-lain')),
+  doc_type text not null default 'Surat' check (doc_type in ('Proposal','Surat','Deck','Quotation','Lain-lain')),
   title text not null,
   reference_no text,
   status text not null default 'Draf'
-    check (status in ('Draf','Semakan','Diluluskan','Telah Dihantar','Diterima/Selesai')),
+    check (status in ('Draf','Semakan','Lulus','Dihantar')),
   file_url text,
   sent_at date,
   sent_method text check (sent_method in ('E-mel','Serahan tangan','WhatsApp','Pos')),
@@ -121,6 +122,8 @@ create table if not exists public.tasks (
   description text not null,
   assignee text not null default 'Saya',
   due_date date,
+  due_time time,
+  priority text not null default 'Sederhana' check (priority in ('Segera','Sederhana','Hold')),
   status text not null default 'Belum' check (status in ('Belum','Dalam proses','Selesai')),
   done_at timestamptz,
   created_at timestamptz not null default now(),
@@ -211,3 +214,5 @@ begin
 end $$;
 
 revoke execute on function public.default_owner() from anon;
+
+-- v1.5: jadual templat ditambah oleh migration-v1.5.sql (bahagian 6). Untuk pemasangan baharu, jalankan fail itu selepas fail ini.
