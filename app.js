@@ -1,7 +1,7 @@
 /* Outreach PRM — aplikasi (HTML/JS biasa + Supabase) */
 'use strict';
 
-var VERSION = '1.3';
+var VERSION = '1.4';
 var M = {
   kategori: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'],
   hubungan: ['Baru', 'Aktif', 'Cold', 'VIP'],
@@ -120,9 +120,11 @@ function go() { location.hash = '#/' + Array.prototype.slice.call(arguments).map
 function render() {
   var cur = S.route[0], navOn = PARENT[cur] != null ? PARENT[cur] : cur;
   $('#nav').innerHTML = NAV.map(function (n) {
-    var badgeN = n[0] === 'inbox' ? D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }).length : 0;
-    return '<button type="button" data-go="' + n[0] + '"' + (n[0] === 'inbox' ? ' class="nav-special"' : '') + (n[0] === navOn ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + n[2] + '</svg>' + h(n[1]) + (badgeN ? '<span class="navcount" aria-label="' + badgeN + ' belum disusun">' + badgeN + '</span>' : '') + '</button>';
+    var badgeN = n[0] === 'inbox' ? D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }).length : n[0] === 'tasks' ? D.tasks.filter(function (x) { return x.status !== 'Selesai'; }).length : 0;
+    return '<button type="button" data-go="' + n[0] + '"' + (n[0] === navOn ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + n[2] + '</svg>' + h(n[1]) + (badgeN ? '<span class="navcount" aria-label="' + badgeN + (n[0] === 'inbox' ? ' belum disusun' : ' belum selesai') + '">' + badgeN + '</span>' : '') + '</button>';
   }).join('');
+  try { $('#side-extra').innerHTML = sideExtra(); } catch (e) { console.error(e); }
+  $('#app').classList.toggle('is-dash', cur === 'dashboard' || !S.route[0]);
   $('#sidefoot').textContent = 'Versi ' + VERSION;
   paintTheme();
   var V = { dashboard: vDash, inbox: vInbox, orgs: vOrgs, org: vOrg, pipeline: vPipe, project: vProject, meetings: vMeetings, meeting: vMeeting, tasks: vTasks, docs: vDocs, calendar: vCal, search: vSearch, settings: vSettings }[cur] || vDash;
@@ -203,47 +205,144 @@ function upcoming() {
   return L.sort(function (a, b) { return a.d.localeCompare(b.d); });
 }
 
+// Kebarangkalian berjaya mengikut peringkat (untuk ramalan berwajaran)
+var ODDS = { 'Baru': 0.1, 'Need to Call': 0.1, 'Waiting Proposal': 0.3, 'Meeting': 0.4, 'Follow Up': 0.5, 'Confirm': 0.9 };
+var SICON = {
+  pipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM9 7V5h6v2"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>',
+  target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3S9.5 10 12 10.5s4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3"/></svg>',
+  trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>'
+};
+function rmK(n) { n = Number(n) || 0; return n >= 1e6 ? 'RM' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'J' : n >= 1e4 ? 'RM' + (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : rm(n); }
+function daysAgoIso(n) { return addDays(today(), -n); }
+
+/** Bilangan aktiviti (meeting, log, dokumen dihantar) setiap bulan, N bulan terakhir. */
+function monthlyActivity(n) {
+  var now = new Date(), months = [];
+  for (var i = n - 1; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ key: d.getFullYear() + '-' + pad(d.getMonth() + 1), label: BULAN[d.getMonth()].slice(0, 3), v: 0 }); }
+  var idx = {}; months.forEach(function (m, i) { idx[m.key] = i; });
+  var bump = function (iso) { var k = String(iso || '').slice(0, 7); if (k in idx) months[idx[k]].v++; };
+  D.meetings.forEach(function (m) { bump(dLocal(m.meeting_at)); });
+  D.interactions.forEach(function (x) { if (x.channel !== 'Status') bump(dLocal(x.happened_at)); });
+  D.documents.forEach(function (d) { if (d.sent_at) bump(d.sent_at); });
+  return months;
+}
+
+function areaChart(pts) {
+  var W = 760, H = 250, L = 36, R = 14, T = 14, B = 28, max = Math.max(4, Math.max.apply(null, pts.map(function (p) { return p.v; })));
+  var step = Math.ceil(max / 4); max = step * 4;
+  var x = function (i) { return L + (pts.length === 1 ? 0 : i * (W - L - R) / (pts.length - 1)); }, y = function (v) { return T + (H - T - B) * (1 - v / max); };
+  var P = pts.map(function (p, i) { return [x(i), y(p.v)]; }), d = 'M' + P[0][0] + ',' + P[0][1];
+  for (var i = 0; i < P.length - 1; i++) {
+    var p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ',' + Math.min(H - B, p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ',' + Math.min(H - B, p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0] + ',' + p2[1];
+  }
+  var grid = '';
+  for (var g = 0; g <= 4; g++) { var gy = y(step * g); grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (gy + 4) + '" text-anchor="end">' + step * g + '</text>'; }
+  var labels = pts.map(function (p, i) { return '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.label + '</text>'; }).join('');
+  var last = P[P.length - 1];
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Aktiviti outreach setiap bulan: ' + pts.map(function (p) { return p.label + ' ' + p.v; }).join(', ') + '">' + grid +
+    '<path d="' + d + ' L' + last[0] + ',' + (H - B) + ' L' + P[0][0] + ',' + (H - B) + ' Z" fill="var(--chart-fill)"/>' +
+    '<path d="' + d + '" fill="none" stroke="var(--chart)" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="5" fill="var(--surface)" stroke="var(--chart)" stroke-width="2.5"/>' + labels + '</svg>';
+}
+
 function vDash() {
   var t = today(), now = new Date(), wk = addDays(t, 7);
   var active = D.projects.filter(function (p) { return !closed(p); });
   var won = D.projects.filter(function (p) { return p.status === 'Confirm' || p.status === 'Done'; });
   var shut = D.projects.filter(closed);
+  var openVal = active.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0);
+  var wonVal = won.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0);
+  var valued = D.projects.filter(function (p) { return Number(p.value_rm) > 0; });
+  var avg = valued.length ? Math.round(valued.reduce(function (s, p) { return s + Number(p.value_rm); }, 0) / valued.length) : 0;
   var rate = shut.length ? Math.round(won.length / shut.length * 100) : 0;
-  var value = won.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0);
-  var meet7 = D.meetings.filter(function (m) { var d = dLocal(m.meeting_at); return d >= t && d <= wk; });
-  var lateFU = active.filter(function (p) { return p.status !== 'Meeting' && p.next_followup && p.next_followup < t; });
+  var newWon30 = won.filter(function (p) { return dLocal(p.updated_at) >= daysAgoIso(30); }).length;
+  var newProj30 = D.projects.filter(function (p) { return dLocal(p.created_at) >= daysAgoIso(30); }).length;
   var orgsActive = new Set(active.map(function (p) { return p.org_id; })).size;
-  var newMonth = D.projects.filter(function (p) { return String(p.created_at || '').slice(0, 7) === t.slice(0, 7); }).length;
+  var tasksToday = D.tasks.filter(function (x) { return x.status !== 'Selesai' && x.due_date === t; }).length;
+  var lateN = D.tasks.filter(function (x) { return x.status !== 'Selesai' && x.due_date && x.due_date < t; }).length + active.filter(function (p) { return p.status !== 'Meeting' && p.next_followup && p.next_followup < t; }).length;
+  var meetWk = D.meetings.filter(function (m) { var d = dLocal(m.meeting_at); return d >= t && d <= wk; }).length;
+  var hello = now.getHours() < 12 ? 'Selamat pagi' : now.getHours() < 19 ? 'Selamat petang' : 'Selamat malam';
+  var name = S.email ? S.email.split('@')[0].replace(/[._\d]+/g, ' ').trim().split(' ')[0] : '';
+  name = name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
+  var range = S.f.crange || 12, pts = monthlyActivity(range), total = pts.reduce(function (s, p) { return s + p.v; }, 0);
+  var stages = ['Baru', 'Need to Call', 'Waiting Proposal', 'Meeting', 'Follow Up', 'Confirm'].map(function (s) {
+    var L = D.projects.filter(function (p) { return p.status === s; });
+    return { s: s, n: L.length, v: L.reduce(function (a, p) { return a + (Number(p.value_rm) || 0); }, 0) };
+  });
+  var maxN = Math.max(1, Math.max.apply(null, stages.map(function (x) { return x.n; })));
+  var forecast = D.projects.reduce(function (a, p) { return a + (ODDS[p.status] || 0) * (Number(p.value_rm) || 0); }, 0);
   var A = actionItems(), U = upcoming();
-  var counts = M.status.map(function (s) { return D.projects.filter(function (p) { return p.status === s; }).length; });
-  var openStages = M.status.slice(0, 5), stuck = openStages.reduce(function (best, s, i) { return counts[i] > counts[best] ? i : best; }, 0);
 
-  var kpis =
-    '<div class="kpi t-emerald"><span class="sub">Projek aktif</span><span class="v">' + active.length + '</span><span style="font-size:12px;color:var(--faint)">di ' + orgsActive + ' organisasi · ' + newMonth + ' baharu bulan ini</span></div>' +
-    '<div class="kpi t-gold"><span class="sub">Nilai dikunci</span><span class="v" style="color:var(--gold)">' + rm(value) + '</span><span style="font-size:12px;color:var(--faint)">' + won.length + ' projek Confirm / Done</span></div>' +
-    '<div class="kpi t-gold"><span class="sub">Kadar berjaya</span><span class="v">' + rate + '%</span><div class="prog" style="--tone:var(--gold-strong)"><i style="width:' + rate + '%"></i></div><span style="font-size:12px;color:var(--faint)">daripada ' + shut.length + ' projek yang ditutup</span></div>' +
-    '<button type="button" class="kpi t-purple" data-go="meetings"><span class="sub">Meeting 7 hari</span><span class="v" style="color:var(--purple)">' + meet7.length + '</span><span style="font-size:12px;color:var(--faint)">' + (meet7.filter(function (m) { return dLocal(m.meeting_at) === t; }).length) + ' hari ini</span></button>' +
-    '<button type="button" class="kpi t-red" data-go="pipeline"><span class="sub">Follow-up lewat</span><span class="v" style="color:var(--red)">' + lateFU.length + '</span><span style="font-size:12px;color:var(--faint)">' + D.projects.filter(noFU).length + ' tiada tarikh</span></button>' +
-    '<button type="button" class="kpi t-blue" data-go="tasks"><span class="sub">Tindakan terbuka</span><span class="v" style="color:var(--blue)">' + D.tasks.filter(function (x) { return x.status !== 'Selesai'; }).length + '</span><span style="font-size:12px;color:var(--faint)">' + D.tasks.filter(function (x) { return x.status !== 'Selesai' && x.due_date && x.due_date < t; }).length + ' lewat</span></button>';
+  var stat = function (icon, label, value, sub, extra) { return '<a class="kstat" href="#/pipeline"><div class="kl">' + icon + h(label) + '</div><div class="kv">' + value + '</div>' + (extra || '') + '<div class="ks">' + sub + '</div></a>'; };
+  var hl = function (n, label, to) { return '<button type="button" class="hl" data-go="' + to + '"><b>' + n + '</b> ' + label + '</button>'; };
+  var hero = '<section class="hero"><div class="when">' + HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear() + ' · data dimuat ' + (S.loadedAt || '') + '</div>' +
+    '<h1>' + hello + (name ? ', ' + h(name) : '') + '</h1>' +
+    '<div class="hero-line">' + hl(tasksToday, 'tindakan hari ini', 'tasks') + '<span class="sep">·</span>' + hl(lateN, 'lewat', 'tasks') + '<span class="sep">·</span>' + hl(meetWk, 'meeting minggu ini', 'calendar') + '<span class="sep">·</span>' + hl(D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }).length, 'conteng belum disusun', 'inbox') + '</div>' +
+    '<div class="kstats">' +
+    stat(SICON.pipe, 'Pipeline aktif', openVal ? rmK(openVal) : active.length + '<small>projek</small>', (openVal ? active.length + ' projek · ' : '') + orgsActive + ' organisasi' + (newProj30 ? ' <span class="chip up">+' + newProj30 + '</span> baharu 30 hari' : '')) +
+    stat(SICON.trophy, 'Dikunci', rmK(wonVal), won.length + ' projek Confirm/Done' + (newWon30 ? ' <span class="chip up">+' + newWon30 + '</span> 30 hari' : ''),
+      '<div class="kbar" aria-hidden="true"><i style="width:' + (openVal + wonVal ? Math.round(wonVal / (openVal + wonVal) * 100) : 0) + '%"></i></div>') +
+    stat(SICON.target, 'Kadar berjaya', rate + '<small>%</small>', 'daripada ' + shut.length + ' projek yang ditutup') +
+    stat(SICON.coin, 'Purata nilai', rmK(avg), valued.length + ' projek ada nilai RM') +
+    '</div></section>';
 
-  var funnel = '<div class="funnel" style="--n:' + M.status.length + '">' + M.status.map(function (s, i) {
-    return '<button type="button" class="fstep' + (i === stuck && counts[i] ? ' hot' : '') + '" style="--c:' + DOT[s] + '" data-stage="' + h(s) + '" aria-label="' + h(s) + ': ' + counts[i] + ' projek"><span class="n">' + counts[i] + '</span><span class="l">' + h(s) + '</span></button>';
-  }).join('') + '</div>' +
-    (counts[stuck] ? '<div class="tip gold"><b>Paling banyak tersangkut di "' + h(openStages[stuck]) + '"</b> (' + counts[stuck] + ' projek). Mulakan dari sini untuk gerakkan pipeline.</div>' : '<div class="tip">Belum ada projek aktif. Tambah organisasi dan projek pertama anda.</div>');
+  var chartCard = '<section class="card chart"><div class="card-h"><div><h2>Aktiviti outreach</h2><div class="bigsum">' + total + '<span>meeting, log &amp; dokumen dalam ' + range + ' bulan</span></div></div>' +
+    '<div class="seg" role="group" aria-label="Julat carta"><button type="button" data-crange="6" aria-pressed="' + (range === 6) + '">6B</button><button type="button" data-crange="12" aria-pressed="' + (range === 12) + '">12B</button></div></div>' + areaChart(pts) + '</section>';
+  var stageCard = '<section class="card"><div class="card-h"><h2>Pipeline ikut peringkat</h2><span class="c">' + (openVal ? rmK(openVal) + ' terbuka' : active.length + ' aktif') + '</span></div>' +
+    stages.map(function (x) { return '<button type="button" class="stage" data-stage="' + h(x.s) + '" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:9px 0"><span class="row1"><span class="sdot" style="width:9px;height:9px;border-radius:50%;background:' + DOT[x.s] + '"></span><b>' + h(x.s) + '</b><span class="n">' + x.n + ' projek</span><span class="v">' + (x.v ? rmK(x.v) : '—') + '</span></span><span class="track"><i style="width:' + Math.round(x.n / maxN * 100) + '%;background:' + DOT[x.s] + '"></i></span></button>'; }).join('') +
+    '<div class="forecast"><span style="display:flex;align-items:center;gap:8px;font-weight:800">' + SICON.trend.replace('<svg', '<svg width="16" height="16"') + 'Ramalan berwajaran</span><b>' + rmK(forecast) + '</b></div><div class="sub">Nilai projek × peluang biasa setiap peringkat (Baru 10% … Confirm 90%).</div></section>';
 
-  return '<header class="head"><div><div class="freshness">' + HARI[now.getDay()] + ', ' + fmt(t) + ' · Data dimuat ' + (S.loadedAt || fmtT(now.toISOString())) + '</div><h1>Dashboard <span class="accent-word">Outreach</span></h1></div>' +
-    '<div class="filters"><button class="btn" data-act="copy-summary">' + ICO.copy + 'Salin ringkasan</button><button class="btn" data-act="reload">' + ICO.refresh + 'Muat semula</button><button class="btn primary" data-act="meeting">+ Nota meeting</button></div></header>' +
-    '<section class="grid-kpi six">' + kpis + '</section>' +
+  return hero +
+    '<div class="dash-grid">' + chartCard + stageCard + '</div>' +
     '<div class="row">' +
-    '<section class="card" style="flex:3 1 520px;min-width:0"><div class="card-h"><h2>Tindakan perlu dibuat <span class="c" style="font-weight:600">' + A.length + ' perkara</span></h2></div>' +
-    (A.length ? '<div class="acts">' + A.slice(0, 12).map(function (a) { return '<div class="act"><span class="dot" style="background:' + a.dot + '"></span><div><div class="t">' + h(a.title) + '</div><div class="s">' + h(a.sub) + '</div></div><div class="r">' + a.badge + a.links + '</div></div>'; }).join('') + '</div>' + (A.length > 12 ? '<div class="sub">+' + (A.length - 12) + ' lagi</div>' : '')
+    '<section class="card" style="flex:3 1 520px;min-width:0"><div class="card-h"><h2>Tindakan perlu dibuat <span class="c" style="font-weight:600">' + A.length + ' perkara</span></h2><button class="lnk" data-act="copy-summary">Salin ringkasan</button></div>' +
+    (A.length ? '<div class="acts">' + A.slice(0, 10).map(function (a) { return '<div class="act"><span class="dot" style="background:' + a.dot + '"></span><div><div class="t">' + h(a.title) + '</div><div class="s">' + h(a.sub) + '</div></div><div class="r">' + a.badge + a.links + '</div></div>'; }).join('') + '</div>' + (A.length > 10 ? '<div class="sub">+' + (A.length - 10) + ' lagi</div>' : '')
       : '<div class="tip">Tiada apa yang mendesak. Masa yang baik untuk hubungi agensi baharu.</div>') + '</section>' +
-    '<div style="flex:2 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px">' +
-    '<section class="card"><div class="card-h"><h2>Aliran pipeline</h2><span class="c">' + D.projects.length + ' projek</span></div>' + funnel + '</section>' +
-    '<section class="card"><div class="card-h"><h2>Akan datang</h2><span class="c">14 hari meeting · 60 hari program</span></div>' +
+    '<section class="card" style="flex:2 1 360px;min-width:0"><div class="card-h"><h2>Akan datang</h2><span class="c">meeting &amp; program</span></div>' +
     (U.length ? U.slice(0, 7).map(function (u) { var p = u.d.split('-'), dd = new Date(+p[0], +p[1] - 1, +p[2]); return '<a class="sched" href="' + u.href + '"><span class="dtile' + (u.d === t ? ' today' : u.kind === 'prog' ? ' prog-tile' : '') + '"><span class="d" style="display:block">' + dd.getDate() + '</span><span class="w" style="display:block">' + (u.d === t ? 'HARI INI' : HARI3[dd.getDay()]) + '</span></span><span style="flex:1;min-width:0"><span style="display:block;font-weight:700">' + h(u.title) + '</span><span class="sub" style="display:block">' + h(u.sub) + '</span></span><span class="sub" style="white-space:nowrap">' + h(u.right) + '</span></a>'; }).join('')
-      : '<div class="empty">Tiada meeting atau program dijadualkan</div>') + '</section></div></div>' +
-    '<section class="card"><div class="card-h"><h2>Aktiviti terkini</h2><a class="lnk" href="#/meetings">Semua meeting</a></div>' + timeline(activities(function () { return true; }).slice(0, 10), true) + '</section>';
+      : '<div class="empty">Tiada meeting atau program dijadualkan</div>') + '</section></div>' +
+    '<section class="card"><div class="card-h"><h2>Aktiviti terkini</h2><a class="lnk" href="#/meetings">Semua meeting</a></div>' + timeline(activities(function () { return true; }).slice(0, 8), true) + '</section>';
+}
+
+// Sidebar: projek aktif & PIC yang dihubungi baru-baru ini
+var AV = ['#0F766E', '#B45309', '#7C3AED', '#BE185D', '#1D4ED8', '#15803D', '#C2410C'];
+function initials(n) { var w = String(n || '?').replace(/^(en|encik|pn|puan|tn|tuan|dr|ust|ustzh|ustaz|ustazah|cik|dato'?|datin)\.?\s+/i, '').split(/\s+/).filter(Boolean); return ((w[0] || '?')[0] + ((w[1] || '')[0] || '')).toUpperCase(); }
+function sideExtra() {
+  var openTasks = function (pid) { return D.tasks.filter(function (x) { return x.project_id === pid && x.status !== 'Selesai'; }).length; };
+  var ps = sortBy(D.projects.filter(function (p) { return !closed(p); }), 'last_activity', true).slice(0, 5);
+  var seen = {}, people = [];
+  var push = function (cid, at) { if (cid && !seen[cid]) { var c = byId('contacts', cid); if (c) { seen[cid] = 1; people.push({ c: c, at: at }); } } };
+  var ev = [];
+  D.meeting_contacts.forEach(function (x) { var m = byId('meetings', x.meeting_id); if (m) ev.push([x.contact_id, m.meeting_at]); });
+  D.interactions.forEach(function (x) { if (x.contact_id) ev.push([x.contact_id, x.happened_at]); });
+  ev.sort(function (a, b) { return String(b[1]).localeCompare(String(a[1])); }).forEach(function (e) { push(e[0], e[1]); });
+  var more = D.contacts.length - Math.min(4, people.length);
+  return (ps.length ? '<div><div class="navlabel" style="margin-bottom:4px">Projek aktif</div><div class="side-list">' + ps.map(function (p) {
+    var n = openTasks(p.id);
+    return '<a class="side-item" href="#/project/' + p.id + '" title="' + h(orgName(p.org_id) + ' · ' + p.title) + '"><span class="sdot" style="background:' + DOT[p.status] + '"></span><span class="nm">' + h(orgName(p.org_id)) + '</span>' + (n ? '<span class="ct">' + n + '</span>' : '') + '</a>';
+  }).join('') + '</div></div>' : '') +
+    (people.length ? '<div><div class="navlabel" style="margin-bottom:4px">Dihubungi baru-baru ini</div><div class="side-list">' + people.slice(0, 4).map(function (x, i) {
+      return '<a class="person" href="#/org/' + x.c.org_id + '"><span class="avatar" style="background:' + AV[i % AV.length] + '" aria-hidden="true">' + h(initials(x.c.full_name)) + '</span><span style="min-width:0"><span class="pn" style="display:block">' + h(x.c.full_name) + '</span><span class="pr" style="display:block">' + h((x.c.role ? x.c.role + ' · ' : '') + orgName(x.c.org_id)) + '</span></span></a>';
+    }).join('') + (more > 0 ? '<a class="side-more" href="#/orgs">+' + more + ' PIC lagi</a>' : '') + '</div></div>' : '');
+}
+
+function exportCSV() {
+  var cols = ['Organisasi', 'Kategori', 'Projek', 'Program', 'Status', 'Priority', 'Follow-up', 'Tindakan seterusnya', 'Tarikh program', 'Nilai (RM)', 'Aktiviti terakhir', 'PIC', 'No. telefon'];
+  var esc = function (v) { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var rows = sortBy(D.projects, 'last_activity', true).map(function (p) {
+    var o = orgOf(p.org_id) || {}, c = contactsOf(p.org_id)[0] || {};
+    return [o.name, o.category, p.title, p.program, p.status, p.priority, p.next_followup, p.next_action, p.program_date, p.value_rm, dLocal(p.last_activity), c.full_name, c.phone];
+  });
+  var csv = '﻿' + [cols].concat(rows).map(function (r) { return r.map(esc).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'outreach-projek-' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  toast(rows.length + ' projek dieksport ke CSV');
 }
 
 function summaryText() {
@@ -613,7 +712,7 @@ function confirmDel(what, fn) { if (window.confirm('Padam ' + what + '? Tindakan
 // ---------- peristiwa ----------
 document.addEventListener('click', function (e) {
   if (e.target.closest('[data-theme-toggle]')) { toggleTheme(); return; }
-  var t = e.target.closest('[data-go],[data-href],[data-act],[data-ppr],[data-dstatus],[data-toggle],[data-cal],[data-ms],[data-close],[data-close-bg],[data-task-edit],[data-doc-edit],[data-contact-edit],[data-inbox-meeting],[data-inbox-copy],[data-inbox-done],[data-inbox-del],[data-task-done],[data-stage]');
+  var t = e.target.closest('[data-go],[data-href],[data-act],[data-ppr],[data-dstatus],[data-toggle],[data-cal],[data-ms],[data-close],[data-close-bg],[data-task-edit],[data-doc-edit],[data-contact-edit],[data-inbox-meeting],[data-inbox-copy],[data-inbox-done],[data-inbox-del],[data-task-done],[data-stage],[data-crange]');
   if (!t) return;
   if (t.hasAttribute('data-close-bg') && e.target !== t) return;
   if (t.tagName === 'A' && t.getAttribute('href') === '#') e.preventDefault();
@@ -633,6 +732,7 @@ document.addEventListener('click', function (e) {
   else if (d.inboxCopy) copyText(claudePrompt([byId('inbox', d.inboxCopy)]));
   else if (d.inboxDone) run(function () { return upd('inbox', d.inboxDone, { status: 'Disusun', processed_at: new Date().toISOString() }); }, 'Ditanda disusun', ['inbox']);
   else if (d.inboxDel) confirmDel('conteng ini', function () { run(function () { return del('inbox', 'id', d.inboxDel); }, 'Dipadam', ['inbox']); });
+  else if (d.crange) { S.f.crange = Number(d.crange); render(); }
   else if (d.taskDone) run(function () { return upd('tasks', d.taskDone, { status: 'Selesai', done_at: new Date().toISOString() }); }, 'Tindakan selesai', ['tasks', 'projects']);
   else if (d.stage) { S.f.ppr = 'Semua'; S.f.pcat = ''; S.f.pprog = ''; go('pipeline'); setTimeout(function () { var col = $('[data-col="' + d.stage + '"]'); if (col) col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }, 120); }
   else act(d, t);
@@ -653,6 +753,7 @@ function act(d, t) {
   else if (a === 'edit-meeting') mMeeting({}, byId('meetings', d.id));
   else if (a === 'add-row') { var box = $('[data-rows]'); box.insertAdjacentHTML('beforeend', actionRow()); $('.row-ed:last-child input', box).focus(); }
   else if (a === 'del-row') { var r = t.closest('.row-ed'); if ($$('.row-ed', r.parentNode).length > 1) r.remove(); else $$('input', r).forEach(function (i) { i.value = i.name === 't_who' ? 'Saya' : ''; }); }
+  else if (a === 'export') exportCSV();
   else if (a === 'copy-summary') copyText(summaryText(), 'Ringkasan disalin. Tampal di WhatsApp.');
   else if (a === 'reload') reload(TABLES).then(function () { toast('Data dimuat semula'); });
   else if (a === 'copy-all') copyText(claudePrompt(D.inbox.filter(function (x) { return x.status === 'Belum disusun'; })));
@@ -692,7 +793,10 @@ document.addEventListener('submit', function (e) {
   else if (form.dataset.form === 'conteng') saveConteng(f.body, S.submitter === 'ai').finally(unbusy);
   else if (form.dataset.form === 'import') window.PRM_IMPORT(form).finally(unbusy);
 });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.onSubmit) closeModal(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && S.onSubmit) closeModal();
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { var q = $('#search-q'); if (q && !$('#app').hidden) { e.preventDefault(); q.focus(); q.select(); } }
+});
 window.addEventListener('hashchange', function () { parseRoute(); render(); window.scrollTo(0, 0); });
 
 // ---------- log masuk & mula ----------
