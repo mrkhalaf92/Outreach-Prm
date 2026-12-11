@@ -1,7 +1,7 @@
 /* Outreach PRM — aplikasi (HTML/JS biasa + Supabase) */
 'use strict';
 
-var VERSION = '1.4';
+var VERSION = '1.4.1';
 var M = {
   kategori: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'],
   hubungan: ['Baru', 'Aktif', 'Cold', 'VIP'],
@@ -216,6 +216,15 @@ var SICON = {
 };
 function rmK(n) { n = Number(n) || 0; return n >= 1e6 ? 'RM' + (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'J' : n >= 1e4 ? 'RM' + (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : rm(n); }
 function daysAgoIso(n) { return addDays(today(), -n); }
+/** Tarikh projek dikunci: kali pertama status ditukar ke Confirm (atau terus ke Done).
+ *  Jika tiada log status (cth. data import), guna tarikh program, kemudian tarikh kemas kini. */
+function lockDate(p) {
+  if (p.status !== 'Confirm' && p.status !== 'Done') return '';
+  var logs = D.interactions.filter(function (x) { return x.project_id === p.id && x.channel === 'Status'; })
+    .sort(function (a, b) { return String(a.happened_at).localeCompare(String(b.happened_at)); });
+  var hit = logs.filter(function (x) { return /Status → Confirm/.test(x.summary || ''); })[0] || logs.filter(function (x) { return /Status → Done/.test(x.summary || ''); })[0];
+  return hit ? dLocal(hit.happened_at) : (p.program_date || dLocal(p.updated_at));
+}
 
 /** Bilangan aktiviti (meeting, log, dokumen dihantar) setiap bulan, N bulan terakhir. */
 function monthlyActivity(n) {
@@ -254,11 +263,14 @@ function vDash() {
   var won = D.projects.filter(function (p) { return p.status === 'Confirm' || p.status === 'Done'; });
   var shut = D.projects.filter(closed);
   var openVal = active.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0);
-  var wonVal = won.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0);
   var valued = D.projects.filter(function (p) { return Number(p.value_rm) > 0; });
   var avg = valued.length ? Math.round(valued.reduce(function (s, p) { return s + Number(p.value_rm); }, 0) / valued.length) : 0;
   var rate = shut.length ? Math.round(won.length / shut.length * 100) : 0;
-  var newWon30 = won.filter(function (p) { return dLocal(p.updated_at) >= daysAgoIso(30); }).length;
+  var mKey = t.slice(0, 7), pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pmKey = pm.getFullYear() + '-' + pad(pm.getMonth() + 1);
+  var wonM = won.filter(function (p) { return lockDate(p).slice(0, 7) === mKey; }), wonPM = won.filter(function (p) { return lockDate(p).slice(0, 7) === pmKey; });
+  var sumRM = function (L) { return L.reduce(function (s, p) { return s + (Number(p.value_rm) || 0); }, 0); };
+  var wonMVal = sumRM(wonM), wonPMVal = sumRM(wonPM);
+  var lockChip = wonPMVal ? (function () { var d = Math.round((wonMVal - wonPMVal) / wonPMVal * 100); return ' <span class="chip ' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '▲ +' : '▼ ') + d + '%</span> vs ' + BULAN[pm.getMonth()]; })() : (wonPM.length ? '' : ' · ' + BULAN[pm.getMonth()] + ': tiada');
   var newProj30 = D.projects.filter(function (p) { return dLocal(p.created_at) >= daysAgoIso(30); }).length;
   var orgsActive = new Set(active.map(function (p) { return p.org_id; })).size;
   var tasksToday = D.tasks.filter(function (x) { return x.status !== 'Selesai' && x.due_date === t; }).length;
@@ -283,8 +295,7 @@ function vDash() {
     '<div class="hero-line">' + hl(tasksToday, 'tindakan hari ini', 'tasks') + '<span class="sep">·</span>' + hl(lateN, 'lewat', 'tasks') + '<span class="sep">·</span>' + hl(meetWk, 'meeting minggu ini', 'calendar') + '<span class="sep">·</span>' + hl(D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }).length, 'conteng belum disusun', 'inbox') + '</div>' +
     '<div class="kstats">' +
     stat(SICON.pipe, 'Pipeline aktif', openVal ? rmK(openVal) : active.length + '<small>projek</small>', (openVal ? active.length + ' projek · ' : '') + orgsActive + ' organisasi' + (newProj30 ? ' <span class="chip up">+' + newProj30 + '</span> baharu 30 hari' : '')) +
-    stat(SICON.trophy, 'Dikunci', rmK(wonVal), won.length + ' projek Confirm/Done' + (newWon30 ? ' <span class="chip up">+' + newWon30 + '</span> 30 hari' : ''),
-      '<div class="kbar" aria-hidden="true"><i style="width:' + (openVal + wonVal ? Math.round(wonVal / (openVal + wonVal) * 100) : 0) + '%"></i></div>') +
+    stat(SICON.trophy, 'Dikunci · ' + BULAN[now.getMonth()], rmK(wonMVal), wonM.length + ' projek Confirm/Done bulan ini' + lockChip) +
     stat(SICON.target, 'Kadar berjaya', rate + '<small>%</small>', 'daripada ' + shut.length + ' projek yang ditutup') +
     stat(SICON.coin, 'Purata nilai', rmK(avg), valued.length + ' projek ada nilai RM') +
     '</div></section>';
