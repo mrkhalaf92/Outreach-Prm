@@ -123,10 +123,10 @@ function render() {
   var cur = S.route[0], navOn = PARENT[cur] != null ? PARENT[cur] : cur;
   $('#nav').innerHTML = NAV.map(function (n) {
     var badgeN = n[0] === 'inbox' ? D.inbox.filter(function (x) { return x.status === 'Belum disusun'; }).length : n[0] === 'tasks' ? D.tasks.filter(function (x) { return x.status !== 'Selesai'; }).length : 0;
-    return '<button type="button" data-go="' + n[0] + '"' + (n[0] === navOn ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + n[2] + '</svg>' + h(n[1]) + (badgeN ? '<span class="navcount" aria-label="' + badgeN + (n[0] === 'inbox' ? ' belum disusun' : ' belum selesai') + '">' + badgeN + '</span>' : '') + '</button>';
+    return '<button type="button" data-go="' + n[0] + '"' + (n[0] === navOn ? ' aria-current="page"' : '') + ' title="' + h(n[1]) + (badgeN ? ' (' + badgeN + ')' : '') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + n[2] + '</svg><span class="nl">' + h(n[1]) + '</span>' + (badgeN ? '<span class="navcount" aria-label="' + badgeN + (n[0] === 'inbox' ? ' belum disusun' : ' belum selesai') + '">' + badgeN + '</span>' : '') + '</button>';
   }).join('');
   $('#app').classList.toggle('is-dash', cur === 'dashboard' || !S.route[0]);
-  $('#sidefoot').textContent = 'Versi ' + VERSION;
+  $('#sidefoot').textContent = 'v' + VERSION;
   paintTheme();
   var V = { dashboard: vDash, inbox: vInbox, orgs: vOrgs, org: vOrg, pipeline: vPipe, project: vProject, meetings: vCal, meeting: vMeeting, tasks: vTasks, docs: vDocs, calendar: vCal, search: vSearch, settings: vSettings, report: vReport }[cur] || vDash;
   var el = $('#main');

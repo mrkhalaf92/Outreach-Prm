@@ -557,3 +557,16 @@ a.kc:hover{transform:translateY(-2px)}
 @media print{@page{size:A4;margin:12mm}body{background:#fff}.no-print,.side,.topbar,.toast{display:none!important}.main{padding:0!important}.card,.rk{break-inside:avoid;box-shadow:none}html{zoom:.78}}
 .qlog .seg{flex-wrap:wrap}.card{min-width:0}
 @media (max-width:700px){.trow{flex-wrap:wrap}.trow>div{flex-basis:calc(100% - 80px)!important}.dash-main,.dash{min-width:0}.dash{grid-template-columns:minmax(0,1fr)}}
+/* v1.5.1: menu sisi ikon sahaja */
+.side{flex:0 0 76px;width:76px;padding:20px 10px;align-items:center;gap:18px}
+.side .brand{padding:0;justify-content:center}.side .brand>div{display:none}
+.side .brand-mark,.brand-mark.theme-light-only,.brand-mark.theme-dark-only{height:36px}
+.side nav{align-items:center;gap:6px}
+.side nav button{position:relative;width:44px;height:44px;padding:0;justify-content:center;border-radius:12px;box-sizing:border-box}
+.side nav button svg{width:20px;height:20px}
+.side nav .nl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.side nav .navcount{position:absolute;top:2px;right:0;margin:0;min-width:17px;height:17px;padding:0 4px;font-size:10px;background:#E5484D;color:#fff;border:2px solid var(--side-bg)}
+.sidefoot{padding:0;text-align:center}
+@media (max-width:860px){.side{flex:0 0 100%;width:auto;flex-direction:row;align-items:center;padding:10px 12px}.side nav{flex-direction:row;flex:1;justify-content:space-between}.side nav button{width:40px;height:40px;flex-shrink:0}}
+@media (max-width:860px){.side .brand{display:none}.side nav{overflow:visible}.side nav button{width:36px;height:40px}}
+@media (max-width:860px){.side{padding:8px 6px}.side nav{gap:0}.side nav button{width:34px;height:38px}.side nav button svg{width:19px;height:19px}}
