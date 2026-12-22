@@ -62,11 +62,11 @@ const SCHEMA = obj({
   kind: { type: "string", enum: ["meeting", "interaction"] },
   org: obj({ match_id: strOrNull, new_name: strOrNull, category: enumOrNull(CATEGORY) }),
   project: obj({ match_id: strOrNull, new_title: strOrNull, program: enumOrNull(PROGRAM) }),
-  meeting: obj({ title: str, meeting_at: strOrNull, location: strOrNull, summary: strOrNull, decisions: strOrNull }),
+  meeting: obj({ title: str, meeting_at: strOrNull, location: str, summary: str, decisions: str }),
   interaction: obj({ channel: { type: "string", enum: CHANNEL }, summary: str, happened_on: strOrNull }),
   participants: {
     type: "array",
-    items: obj({ contact_id: strOrNull, new_name: strOrNull, role: strOrNull }),
+    items: obj({ contact_id: strOrNull, new_name: strOrNull, role: str }),
   },
   tasks: {
     type: "array",
@@ -75,7 +75,7 @@ const SCHEMA = obj({
   project_update: obj({
     status: enumOrNull(STATUS),
     next_followup: strOrNull,
-    next_action: strOrNull,
+    next_action: str,
     program_date: strOrNull,
     value_rm: numOrNull,
   }),
@@ -91,7 +91,7 @@ Peraturan:
 - Projek mesti milik agensi yang dipadankan. Jika agensi ada satu projek aktif sahaja, pilih projek itu melainkan conteng jelas menyebut projek lain.
 - kind = "meeting" jika conteng menerangkan perjumpaan (bersemuka atau dalam talian). kind = "interaction" untuk panggilan, WhatsApp, e-mel atau kemas kini ringkas. Untuk kind yang tidak dipilih, isi medan wajibnya dengan ringkasan pendek yang sama.
 - Tarikh dan masa: tukar tarikh relatif ("jumaat ni", "minggu depan", "esok") kepada tarikh sebenar berdasarkan TARIKH CONTENG. Format tarikh YYYY-MM-DD; meeting_at format YYYY-MM-DDTHH:MM waktu Malaysia. Jika masa meeting tidak disebut, guna masa conteng dibuat. Jika tarikh tidak boleh ditentukan, null.
-- Jangan reka maklumat. Nama, jumlah, tarikh dan nilai yang tidak disebut kekal null atau tiada dalam senarai.
+- Jangan reka maklumat. Nama, jumlah, tarikh dan nilai yang tidak disebut kekal null (atau "" untuk medan teks yang tidak boleh null) atau tiada dalam senarai.
 - tasks: tindakan susulan yang jelas sahaja. assignee "Saya" jika penulis conteng yang buat ("aku", "saya", atau tiada subjek), atau nama orang yang disebut.
 - project_update: cadangkan status baharu hanya jika conteng jelas menunjukkannya (kenalan pertama / baru WhatsApp atau call → "Kenalan baru"; berminat, minta proposal atau set meeting tetapi proposal belum dihantar → "Berminat"; proposal sudah dihantar dan tunggu kelulusan → "Tunggu lulus"; setuju/confirm → "Confirm"; program sudah berlangsung → "Selesai"; tolak → "Reject"). Untuk status selain Confirm/Selesai/Reject, cadangkan next_followup (tarikh tindakan seterusnya yang paling awal; jika tiada, 7 hari selepas tarikh conteng). Untuk Confirm, isi program_date jika disebut.
 - Program GNG: Usolli, Suloh, BPBAQ, FBA (Fatihah = FBA). Lain-Lain jika program lain.
