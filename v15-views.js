@@ -127,7 +127,8 @@ vCal = function () {
   var off = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), ev = {};
   var add = function (iso, kind, label, href) { if (!iso) return; var p = iso.split('-'); if (+p[0] !== y || +p[1] - 1 !== m) return; (ev[+p[2]] = ev[+p[2]] || []).push([kind, label, href]); };
   D.meetings.forEach(function (x) { add(dLocal(x.meeting_at), 'meet', fmtT(x.meeting_at) + ' ' + orgName(x.org_id), '#/meeting/' + x.id); });
-  D.projects.forEach(function (p) { if ((p.status === 'Confirm' || p.status === 'Selesai') && p.program_date) add(p.program_date, 'prog', orgName(p.org_id) + (p.program ? ' · ' + p.program : ''), '#/org/' + p.org_id + '?p=' + p.id); else if (!closed(p) && p.next_followup) add(p.next_followup, 'fup', orgName(p.org_id), '#/org/' + p.org_id + '?p=' + p.id); });
+  D.interactions.forEach(function (x) { if (x.channel === 'Meeting') add(dLocal(x.happened_at), 'meet', 'Meeting ' + orgName(x.org_id), x.project_id ? '#/org/' + x.org_id + '?p=' + x.project_id : '#/org/' + x.org_id); });
+  D.projects.forEach(function (p) { if ((p.status === 'Confirm' || p.status === 'Selesai') && p.program_date) add(p.program_date, 'prog', orgName(p.org_id) + (p.program ? ' · ' + p.program : ''), '#/org/' + p.org_id + '?p=' + p.id); if (hasFu(p)) add(p.next_followup, 'fup', orgName(p.org_id), '#/org/' + p.org_id + '?p=' + p.id); });
   var cells = '', n = Math.ceil((off + dim) / 7) * 7;
   for (var i = 0; i < n; i++) {
     var d = i - off + 1, inM = d >= 1 && d <= dim, iso = inM ? y + '-' + pad(m + 1) + '-' + pad(d) : '';
@@ -135,13 +136,16 @@ vCal = function () {
   }
   return hdr + '<section class="card scroll" style="padding:0"><div class="cal">' + ['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('') + cells + '</div></section>';
 };
+/** Follow-up projek dipaparkan untuk projek terbuka, dan juga Confirm jika ada tarikh follow-up (contoh: meeting selepas confirm). */
+function hasFu(p) { return !!p.next_followup && (!closed(p) || p.status === 'Confirm'); }
 function agenda() {
   var t = today(), days = {};
   var push = function (d, it) { (days[d] = days[d] || []).push(it); };
   D.meetings.forEach(function (x) { var d = dLocal(x.meeting_at); if (d >= t && d <= addDays(t, 13)) { var c = participants(x.id)[0]; push(d, { k: 'meet', time: fmtT(x.meeting_at), title: x.title, sub: fmtT(x.meeting_at) + ' · ' + orgName(x.org_id) + (x.location ? ' · ' + x.location : ''), href: '#/meeting/' + x.id, right: c ? avatar(c.full_name, 26) : '' }); } });
+  D.interactions.forEach(function (x) { var d = dLocal(x.happened_at); if (x.channel === 'Meeting' && d >= t && d <= addDays(t, 13)) push(d, { k: 'meet', time: fmtT(x.happened_at), title: 'Meeting · ' + orgName(x.org_id), sub: x.summary || '', href: x.project_id ? '#/org/' + x.org_id + '?p=' + x.project_id : '#/org/' + x.org_id, right: '' }); });
   D.projects.forEach(function (p) {
     if ((p.status === 'Confirm' || p.status === 'Selesai') && p.program_date && p.program_date >= t && p.program_date <= addDays(t, 13)) push(p.program_date, { k: 'prog', time: '', title: 'Program ' + (p.program || '') + ' · ' + orgName(p.org_id), sub: p.title + (p.value_rm != null ? ' · ' + rm(p.value_rm) : ''), href: '#/org/' + p.org_id + '?p=' + p.id, right: '' });
-    else if (!closed(p) && p.next_followup && p.next_followup <= addDays(t, 13)) { var late = daysLate(p.next_followup); push(late > 0 ? t : p.next_followup, { k: 'fu', time: late > 0 ? '0' : '1', title: (p.next_action || 'Follow up') + ': ' + orgName(p.org_id), sub: (late > 0 ? 'Lewat ' + late + ' hari · ' : 'Follow-up · ') + p.title, late: late > 0, href: '#/org/' + p.org_id + '?p=' + p.id, right: pB(p.priority) }); }
+    if (hasFu(p) && p.next_followup <= addDays(t, 13)) { var late = daysLate(p.next_followup); push(late > 0 ? t : p.next_followup, { k: 'fu', time: late > 0 ? '0' : '1', title: (p.next_action || 'Follow up') + ': ' + orgName(p.org_id), sub: (late > 0 ? 'Lewat ' + late + ' hari · ' : 'Follow-up · ') + p.title, late: late > 0, href: '#/org/' + p.org_id + '?p=' + p.id, right: pB(p.priority) }); }
   });
   var keys = Object.keys(days).sort();
   if (!keys.length) return '<div class="empty card">Tiada meeting, program atau follow-up 14 hari ke depan</div>';
@@ -158,7 +162,7 @@ function taskTs(x) { return (x.due_date || '9999') + ' ' + (x.due_time ? String(
 vTasks = function () {
   var f = S.f, t = today(), tab = f.ttab || 'today', who = f.twho || 'Saya', pr = f.tpr || '';
   var mine = D.tasks.filter(function (x) { return (who === 'Boss' ? x.assignee === 'Boss' : x.assignee !== 'Boss') && (!pr || (x.priority || 'Sederhana') === pr); });
-  var fus = who === 'Boss' ? [] : D.projects.filter(function (p) { return !closed(p) && p.next_followup && (!pr || (p.priority || 'Sederhana') === pr); }).map(function (p) { return { fu: true, id: p.id, project_id: p.id, org_id: p.org_id, description: (p.next_action || 'Follow up') + ': ' + orgName(p.org_id), due_date: p.next_followup, priority: p.priority || 'Sederhana', status: p.status }; });
+  var fus = who === 'Boss' ? [] : D.projects.filter(function (p) { return hasFu(p) && (!pr || (p.priority || 'Sederhana') === pr); }).map(function (p) { return { fu: true, id: p.id, project_id: p.id, org_id: p.org_id, description: (p.next_action || 'Follow up') + ': ' + orgName(p.org_id), due_date: p.next_followup, priority: p.priority || 'Sederhana', status: p.status }; });
   var open = mine.filter(function (x) { return x.status !== 'Selesai'; }).concat(fus), late = open.filter(function (x) { return x.due_date && x.due_date < t; }), tod = open.filter(function (x) { return x.due_date === t; }), up = open.filter(function (x) { return !x.due_date || x.due_date > t; });
   var nFu = function (L) { var n = L.filter(function (x) { return x.fu; }).length; return n ? ' · ' + n + ' follow-up' : ''; };
   var doneToday = mine.filter(function (x) { return x.status === 'Selesai' && dLocal(x.done_at) === t; }).length, totalToday = late.length + tod.length + doneToday;
