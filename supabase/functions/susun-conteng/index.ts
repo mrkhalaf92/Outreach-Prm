@@ -147,7 +147,12 @@ Deno.serve(async (req: Request) => {
   } catch (err) {
     if (err instanceof Anthropic.AuthenticationError) return json({ error: "Kunci ANTHROPIC_API_KEY tidak sah.", code: "bad_key" }, 503, origin);
     if (err instanceof Anthropic.RateLimitError) return json({ error: "Terlalu banyak permintaan AI. Cuba sebentar lagi." }, 429, origin);
-    if (err instanceof Anthropic.APIError) return json({ error: `Ralat AI (${err.status ?? "?"}). Cuba lagi.` }, 502, origin);
+    if (err instanceof Anthropic.APIError) {
+      const msg = String((err as { error?: { error?: { message?: string } } }).error?.error?.message ?? err.message ?? "");
+      console.error("anthropic", err.status, msg);
+      if (/credit balance/i.test(msg)) return json({ error: "Kredit API Claude habis. Tambah kredit di Claude Console (Billing).", code: "no_credit" }, 402, origin);
+      return json({ error: `Ralat AI (${err.status ?? "?"}): ${msg.slice(0, 200)}` }, 502, origin);
+    }
     return json({ error: "Ralat pelayan AI. Cuba lagi." }, 500, origin);
   }
 });
