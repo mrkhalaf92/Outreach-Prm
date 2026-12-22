@@ -158,16 +158,18 @@ function taskTs(x) { return (x.due_date || '9999') + ' ' + (x.due_time ? String(
 vTasks = function () {
   var f = S.f, t = today(), tab = f.ttab || 'today', who = f.twho || 'Saya', pr = f.tpr || '';
   var mine = D.tasks.filter(function (x) { return (who === 'Boss' ? x.assignee === 'Boss' : x.assignee !== 'Boss') && (!pr || (x.priority || 'Sederhana') === pr); });
-  var open = mine.filter(function (x) { return x.status !== 'Selesai'; }), late = open.filter(function (x) { return x.due_date && x.due_date < t; }), tod = open.filter(function (x) { return x.due_date === t; }), up = open.filter(function (x) { return !x.due_date || x.due_date > t; });
+  var fus = who === 'Boss' ? [] : D.projects.filter(function (p) { return !closed(p) && p.next_followup && (!pr || (p.priority || 'Sederhana') === pr); }).map(function (p) { return { fu: true, id: p.id, project_id: p.id, org_id: p.org_id, description: (p.next_action || 'Follow up') + ': ' + orgName(p.org_id), due_date: p.next_followup, priority: p.priority || 'Sederhana', status: p.status }; });
+  var open = mine.filter(function (x) { return x.status !== 'Selesai'; }).concat(fus), late = open.filter(function (x) { return x.due_date && x.due_date < t; }), tod = open.filter(function (x) { return x.due_date === t; }), up = open.filter(function (x) { return !x.due_date || x.due_date > t; });
+  var nFu = function (L) { var n = L.filter(function (x) { return x.fu; }).length; return n ? ' · ' + n + ' follow-up' : ''; };
   var doneToday = mine.filter(function (x) { return x.status === 'Selesai' && dLocal(x.done_at) === t; }).length, totalToday = late.length + tod.length + doneToday;
   var srt = function (L) { return L.slice().sort(function (a, b) { return taskTs(a).localeCompare(taskTs(b)); }); };
-  var grp = function (title, L, sub) { return '<section class="card"><div class="card-h"><div><h2>' + title + '</h2><div class="sub">' + (sub || L.length + ' tindakan') + '</div></div></div>' + (L.length ? srt(L).map(tRow).join('') : '<div class="empty">Tiada</div>') + '</section>'; };
+  var grp = function (title, L, sub) { return '<section class="card"><div class="card-h"><div><h2>' + title + '</h2><div class="sub">' + (sub || L.length + ' item' + nFu(L)) + '</div></div></div>' + (L.length ? srt(L).map(tRow).join('') : '<div class="empty">Tiada</div>') + '</section>'; };
   var body;
   if (tab === 'up') { var wk = addDays(t, 7), b1 = up.filter(function (x) { return x.due_date === addDays(t, 1); }), b2 = up.filter(function (x) { return x.due_date > addDays(t, 1) && x.due_date <= wk; }), b3 = up.filter(function (x) { return x.due_date > wk; }), b4 = up.filter(function (x) { return !x.due_date; }); body = grp('Esok', b1) + grp('7 hari akan datang', b2) + grp('Kemudian', b3) + grp('Tiada tarikh', b4); }
   else if (tab === 'done') body = '<section class="card">' + (mine.filter(function (x) { return x.status === 'Selesai'; }).length ? sortBy(mine.filter(function (x) { return x.status === 'Selesai'; }), 'done_at', true).slice(0, 100).map(tRow).join('') : '<div class="empty">Belum ada tindakan selesai</div>') + '</section>';
   else body = (late.length ? grp('Lewat', late) : '') + grp('Hari ini', tod);
   var pct = totalToday ? doneToday / totalToday : 0, C = 2 * Math.PI * 22;
-  return header(open.length + ' belum selesai · ' + late.length + ' lewat', 'Tindakan', '<button class="btn black" data-act="new-task">+ Tindakan</button>') +
+  return header(open.length + ' belum selesai (termasuk ' + fus.length + ' follow-up projek) · ' + late.length + ' lewat', 'Tindakan', '<button class="btn black" data-act="new-task">+ Tindakan</button>') +
     tabs('ttab', [['today', 'Hari ini', late.length + tod.length], ['up', 'Akan datang', up.length], ['done', 'Selesai']], tab) +
     '<div class="filters">' + pills('twho', M.assignee.map(function (x) { return [x, avatar(x, 20) + x]; }), who) + pills('tpr', [['', 'Semua']].concat(M.priority.map(function (x) { return [x, x]; })), pr) + '</div>' +
     '<div class="tgrid"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">' + body + '</div><aside class="tside">' +
@@ -176,10 +178,18 @@ vTasks = function () {
     '<div class="fgrid">' + F('Tarikh', inp('due_date', t, 'type="date"')) + F('Masa', inp('due_time', '', 'type="time"')) + '</div><div class="field">Keutamaan' + prioPick('priority', 'Sederhana') + '</div>' + F('Siapa', sel('assignee', M.assignee, who)) + '<button type="submit" class="btn black">+ Tambah</button></form></aside></div>';
 };
 function tRow(x) {
+  if (x.fu) return fuRow(x);
   var p = projOf(x.project_id), t = today(), done = x.status === 'Selesai', late = !done && x.due_date && x.due_date < t;
   var when = x.due_date ? (late ? 'Lewat · ' + HARI[new Date(x.due_date + 'T00:00').getDay()].slice(0, 3) + ' ' + fmtS(x.due_date) : x.due_date === t ? 'Hari ini' : fmtS(x.due_date)) + (x.due_time ? ', ' + String(x.due_time).slice(0, 5) : '') : 'Tiada tarikh';
   return '<div class="trow' + (done ? ' done' : '') + '"><input type="checkbox" data-tdone="' + x.id + '"' + (done ? ' checked' : '') + ' aria-label="Tanda selesai: ' + h(x.description) + '"><span class="ki k-task">' + IC.task + '</span><div style="flex:1;min-width:0"><div class="ti">' + h(x.description) + '</div><div class="ts">' + (p ? h(p.title + ' · ' + orgName(p.org_id)) : 'Tindakan') + '</div></div>' +
     avatar(x.assignee === 'Boss' ? 'Boss' : 'Saya', 26) + '<span class="mono" style="font-size:0.75rem;white-space:nowrap;color:' + (late ? 'var(--red)' : 'var(--muted)') + '">' + when + '</span>' + pB(x.priority || 'Sederhana') + '<button type="button" class="btn sm ghost" data-task-edit="' + x.id + '" aria-label="Edit tindakan">⋯</button></div>';
+}
+
+function fuRow(x) {
+  var t = today(), late = x.due_date < t;
+  var when = late ? 'Lewat ' + daysLate(x.due_date) + ' hari' : x.due_date === t ? 'Hari ini' : x.due_date === addDays(t, 1) ? 'Esok' : fmtS(x.due_date);
+  return '<div class="trow"><span class="ki k-fu" title="Follow-up projek">' + IC.phone + '</span><div style="flex:1;min-width:0"><a class="ti" href="#/org/' + x.org_id + '?p=' + x.id + '">' + h(x.description) + '</a><div class="ts">Follow-up · ' + h(x.status) + ' · ' + h((projOf(x.id) || {}).title || '') + '</div></div>' +
+    '<span class="mono" style="font-size:0.75rem;white-space:nowrap;color:' + (late ? 'var(--red)' : 'var(--muted)') + '">' + when + '</span>' + pB(x.priority) + '<button type="button" class="btn sm" data-act="log" data-org="' + x.org_id + '" data-project="' + x.id + '" title="Rekod perbualan & tetapkan follow-up seterusnya">Log</button></div>';
 }
 
 // ---------- Dokumen ----------
