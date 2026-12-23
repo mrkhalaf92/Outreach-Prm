@@ -1,7 +1,7 @@
 /* Outreach PRM — aplikasi (HTML/JS biasa + Supabase) */
 'use strict';
 
-var VERSION = '1.5.4';
+var VERSION = '1.6.0';
 var M = {
   kategori: ['Kerajaan', 'Swasta', 'Sekolah / Tadika', 'Pusat Zakat', 'Persatuan', 'Lain-Lain'],
   hubungan: ['Baru', 'Aktif', 'Cold', 'VIP'],
