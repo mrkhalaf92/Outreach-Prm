@@ -268,7 +268,7 @@ function taskDone(id, done) {
   });
 }
 document.addEventListener('click', function (e) {
-  var t = e.target.closest('[data-wl],[data-oproj],[data-tab],[data-pf],[data-lsort],[data-look],[data-prio],[data-tpl-edit],[data-rper],[data-roff],[data-gm],[data-gy],[data-gbasis],[data-doc-row],button[data-tdone],[data-act="new-template"],[data-act="del-template"],[data-act="print"]');
+  var t = e.target.closest('[data-wl],[data-oproj],[data-tab],[data-pf],[data-lsort],[data-look],[data-prio],[data-tpl-edit],[data-rper],[data-roff],[data-gm],[data-gy],[data-doc-row],button[data-tdone],[data-act="new-template"],[data-act="del-template"],[data-act="print"]');
   if (!t) return;
   var d = t.dataset;
   if (d.wl) { S.f.wl = d.wl; try { localStorage.setItem('prm-wl', d.wl); } catch (err) {} render(); }
@@ -280,10 +280,9 @@ document.addEventListener('click', function (e) {
   else if (d.prio) { var p = projOf(d.prio), nx = M.priority[(M.priority.indexOf(p.priority) + 1) % M.priority.length]; run(function () { return upd('projects', p.id, { priority: nx }); }, 'Keutamaan: ' + nx, ['projects']); }
   else if (d.tplEdit) mTemplate(byId('templates', d.tplEdit));
   else if (d.gm) { S.f.gm = Number(d.gm); render(); }
-  else if (d.gy) { S.f.gy = Number(d.gy); S.f.gm = null; S.f.gbasis = null; render(); }
-  else if (d.gbasis) { S.f.gbasis = d.gbasis; render(); }
+  else if (d.gy) { S.f.gy = Number(d.gy); S.f.gm = null; render(); }
   else if (d.rper) { S.f.rper = d.rper; S.f.roff = 0; render(); }
-  else if (d.roff) { S.f.roff = Math.min(0, (S.f.roff || 0) + Number(d.roff)); render(); }
+  else if (d.roff) { S.f.roff = (S.f.roff || 0) + Number(d.roff); render(); }
   else if (d.docRow) { if (!e.target.closest('a')) mDoc({}, byId('documents', d.docRow)); }
   else if (d.tdone) taskDone(d.tdone, true);
   else if (d.act === 'new-template') mTemplate();
