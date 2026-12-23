@@ -197,8 +197,14 @@ function goalRing(v, tgt, floor, big) {
   return '<svg viewBox="0 0 ' + c * 2 + ' ' + c * 2 + '" aria-hidden="true"><circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="var(--line)" stroke-width="' + W + '"/>' +
     (v > 0 ? '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="' + W + '" stroke-linecap="round" stroke-dasharray="' + len.toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' : '') + tick + '</svg>';
 }
+/** Tahun yang ada projek dikunci/program, sentiasa termasuk tahun ini dan tahun depan. */
+function goalYears() {
+  var n = new Date().getFullYear(), Y = [n, n + 1];
+  D.projects.forEach(function (p) { var l = lockDate(p); if (!l) return; [l, p.program_date].forEach(function (d) { var v = d ? +d.slice(0, 4) : 0; if (v > 2000 && Y.indexOf(v) < 0) Y.push(v); }); });
+  return Y.sort();
+}
 function goalCard() {
-  var now = new Date(), y = S.f.gy || now.getFullYear(), basis = S.f.gbasis || 'lock', tgt = getTarget(), floor = getFloor(), rows = yearRows(y, basis);
+  var now = new Date(), y = S.f.gy || now.getFullYear(), basis = S.f.gbasis || (y > now.getFullYear() ? 'prog' : 'lock'), tgt = getTarget(), floor = getFloor(), rows = yearRows(y, basis);
   var sel = S.f.gm != null ? S.f.gm : y === now.getFullYear() ? now.getMonth() : Math.max(0, rows.findIndex(function (r) { return r.v > 0; })), x = rows[sel];
   var tot = rows.reduce(function (s, r) { return s + r.v; }, 0), ytgt = tgt * 12, hit = rows.filter(function (r) { return r.v >= tgt; }).length, verb = basis === 'prog' ? 'nilai program' : 'dikunci';
   var noVal = rows.reduce(function (a, r) { return a.concat(r.L.filter(function (p) { return !(Number(p.value_rm) > 0); })); }, []);
@@ -206,7 +212,7 @@ function goalCard() {
   var L = x.L.slice().sort(function (a, b) { return (Number(b.value_rm) || 0) - (Number(a.value_rm) || 0); });
   return '<section class="card goal"><div class="card-h"><div><h2>Sasaran setahun ' + y + '</h2><div class="sub">' + (basis === 'prog' ? 'Ikut bulan program berlangsung' : 'Ikut bulan projek jadi Confirm') + ' · sasaran ' + rm(tgt) + ' sebulan</div></div><div class="filters no-print">' +
     '<div class="seg" role="group" aria-label="Kira ikut">' + [['lock', 'Tarikh lock'], ['prog', 'Tarikh program']].map(function (b) { return '<button type="button" data-gbasis="' + b[0] + '" aria-pressed="' + (basis === b[0]) + '">' + b[1] + '</button>'; }).join('') + '</div>' +
-    '<button type="button" class="btn sm" data-gy="' + (y - 1) + '" aria-label="Tahun ' + (y - 1) + '">‹</button><button type="button" class="btn sm" data-gy="' + (y + 1) + '" aria-label="Tahun ' + (y + 1) + '">›</button></div></div>' +
+    '<div class="seg" role="group" aria-label="Tahun">' + goalYears().map(function (v) { return '<button type="button" data-gy="' + v + '" aria-pressed="' + (v === y) + '">' + v + '</button>'; }).join('') + '</div></div></div>' +
     '<div class="gyear"><div><b>' + rm(tot) + '</b> <span class="sub">' + verb + ' daripada ' + rm(ytgt) + ' setahun</span></div><span class="sub">' + (tot >= ytgt ? 'Sasaran setahun dah capai' : 'Lagi ' + rm(ytgt - tot)) + ' · ' + hit + '/12 bulan capai sasaran</span><span class="kbar"><i style="width:' + Math.min(100, tot / ytgt * 100) + '%"></i></span></div>' +
     '<div class="gbody"><div class="gbig"><div class="gring" role="img" aria-label="' + BULAN[sel] + ': ' + rm(x.v) + ', ' + x.pct + '% daripada sasaran">' + goalRing(x.v, tgt, floor, true) + '<div class="gmid"><span class="sub">' + BULAN[sel] + '</span><b>' + rmK(x.v) + '</b><span class="sub">' + x.pct + '%</span></div></div>' +
     '<ul class="gsteps">' + (floor < tgt ? step('Tahap 1:', floor) : '') + step('Sasaran:', tgt) + '</ul></div>' +
